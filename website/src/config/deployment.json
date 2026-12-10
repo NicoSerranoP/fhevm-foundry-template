@@ -1,0 +1,23 @@
+{
+  "chainId": 11155111,
+  "deploymentId": "nico2",
+  "centrifugeId": 11155,
+  "poolId": "3139853365207367681",
+  "shareClassId": "0x2b930000000000010000000000000001",
+  "assetId": "57920071456956002196257686552450170881",
+  "usdc": "0xF6e3989602a91d1ffa984fE721162f55cE2dCB62",
+  "vault": "0xDE7C96acfb62d6b3859afd15caaC8F0f8fAd5bC6",
+  "shareToken": "0x6af2AC39b3BDB1A35fA35da59A0C348CC01a992b",
+  "poolManager": "0xc84Fb6112cC572c5310C86ffDfDb762F2083B51d",
+  "hub": "0x1Ff158F4607839d3FCf38dFDf4A886c9eBa41580",
+  "hubRegistry": "0x309CFa8979f3790E9822382997D19996684f527B",
+  "batchRequestManager": "0x2d19315Cff971029e69E4cD890Ff0Fa455b6688B",
+  "shareClassManager": "0xDC5d750EbE1B0080572161833671207097591A90",
+  "cUSDC": null,
+  "cShare": null,
+  "depositBatcher": null,
+  "redeemBatcher": null,
+  "minBatchAge": null,
+  "callbackDeadline": null,
+  "deployBlock": null
+}
