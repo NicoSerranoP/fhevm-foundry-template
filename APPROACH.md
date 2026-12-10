@@ -5,6 +5,14 @@
 
 1. I initially tried to use Scaffold ETH 2.0 to build the project and later on realize that there was this fhevm-foundry-template available to use. It would be interesting to add a frontend template so we have a complete smart contracts and frontend setup for testing purposes.
 
+2. We need a template repository for Confidential Vaults. I used [fhevm-foundry-template](https://github.com/NicoSerranoP/fhevm-foundry-template) and worked fine until integrating the Zama SDK that required a couple of read functions that I didn't implement. For faster integrations, it would be nice to have an example so it is clear what functions the SDK expects to be present in the smart contract.
+
+3. The Confidential Vault section should take more about async vaults (ERC-7540) and how to integrate with them.
+
+4. The AI skills should be more visible in the documentation so new comers can install them and start discussing ideas with their agents.
+
+5.  `@fhevm/solidity 0.13.4` can't be adopted yet, because Zama's local test framework (forge-fhevm) doesn't support it
+
 ## AI assistance
 *If you used AI tools, how you used them, and one thing they got wrong.*
 

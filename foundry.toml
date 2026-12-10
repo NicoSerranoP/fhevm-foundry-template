@@ -4,12 +4,55 @@ out = "out"
 libs = ["dependencies"]
 test = "test"
 script = "script"
-solc = "0.8.27"
+# Centrifuge pins `pragma solidity 0.8.28` exactly
+solc = "0.8.28"
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 800
 cbor_metadata = false
 bytecode_hash = "none"
+# Each top-level call of a test runs as its own transaction, as it would on chain. FHEVM meters FHE work per
+# transaction (HCU depth and total), so a multi-step test run as a single transaction would trip limits that no
+# real transaction does.
+isolate = true
+# Centrifuge silences these on its own build: transient storage use and its oversized contracts
+ignored_error_codes = ["license", "code-size", "init-code-size", "transient-storage", "too-many-warnings"]
+# The Centrifuge deployment records (read) and this project's own (read-write), see script/sepolia
+fs_permissions = [
+  { access = "read", path = "dependencies/centrifuge-protocol-2b960dc/deployments" },
+  { access = "read-write", path = "deployments" },
+  # Centrifuge's FullDeployer reads OnchainPMFactory's bytecode from here, see [profile.ir]
+  { access = "read", path = "out-ir" },
+]
+
+# Centrifuge is built with optimizer_runs = 1 so that its largest contracts (Hub, BatchRequestManager, ...) fit under
+# EIP-170. Its deployer, which embeds their creation code and which the integration tests run, compiles the same way,
+# so the tests deploy the protocol that is on chain. Restrictions carry over to every importer, which is why they
+# sit on the deployer and not on src/: this project's contracts import Centrifuge's interfaces, and keep 800 runs.
+additional_compiler_profiles = [{ name = "centrifuge", optimizer_runs = 1 }]
+compilation_restrictions = [
+  { paths = "dependencies/centrifuge-protocol-2b960dc/script/deploy/**", max_optimizer_runs = 1 },
+]
+
+# Centrifuge compiles OnchainPM (weiroll VM) apart, with via_ir, and its FullDeployer, which the integration tests
+# run, loads the bytecode from out-ir/. Build it once before `forge test`: FOUNDRY_PROFILE=ir forge build
+[profile.ir]
+src = "dependencies/centrifuge-protocol-2b960dc/src-ir"
+test = "dependencies/centrifuge-protocol-2b960dc/src-ir"
+script = "dependencies/centrifuge-protocol-2b960dc/src-ir"
+out = "out-ir"
+libs = ["dependencies"]
+solc = "0.8.28"
+evm_version = "cancun"
+via_ir = true
+optimizer = true
+optimizer_runs = 1
+cbor_metadata = false
+bytecode_hash = "none"
+ignored_error_codes = ["license", "code-size", "init-code-size", "transient-storage", "too-many-warnings"]
+
+[profile.ir.lint]
+lint_on_build = false
 
 [fuzz]
 runs = 256
@@ -18,13 +61,14 @@ runs = 256
 line_length = 120
 
 [dependencies]
-"@openzeppelin-contracts" = "5.1.0"
+"@openzeppelin-contracts" = "5.6.1"
 "@openzeppelin-contracts-upgradeable" = "5.1.0"
 forge-std = "1.14.0"
-"@openzeppelin-confidential-contracts" = { version = "0.4.0", git = "https://github.com/OpenZeppelin/openzeppelin-confidential-contracts.git", rev = "v0.4.0" }
+"@openzeppelin-confidential-contracts" = { version = "0.5.3", git = "https://github.com/OpenZeppelin/openzeppelin-confidential-contracts.git", rev = "v0.5.3" }
 "@encrypted-types" = "0.0.4"
 "@fhevm-solidity" = "0.11.1"
-forge-fhevm = { version = "eba2324", git = "https://github.com/zama-ai/forge-fhevm.git", rev = "eba2324" }
+forge-fhevm = { version = "062a5f0", git = "https://github.com/zama-ai/forge-fhevm.git", rev = "062a5f037618206179addae3ef86f7d47a38ce18" }
+centrifuge-protocol = { version = "2b960dc", git = "https://github.com/NicoSerranoP/protocol.git", rev = "2b960dcdd622a65ef662d7a3d3ab5307b7d01c49" }
 
 [soldeer]
 remappings_version = false

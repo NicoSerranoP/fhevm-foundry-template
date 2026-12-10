@@ -78,3 +78,7 @@ TODO:
 1. The adapter contract looks like a single depositor to the RWA vault, this could carry some compliance risks. In order to mitigate these risks, Zama provides a decryption mechanism that allows authorized parties to audit individual users' positions without revealing them publicly on-chain. The mechanism to request decryption, verify authorization and perform the checks is future work until the integration is confirmed.
 
 2. The frontend currently shows a specific Centrifuge DeFi vault users can interact with, but in order to offer the confidentiality feature to more users, the confidential vault options should be shown in the [official Centrifuge's app](https://app.centrifuge.io/).
+
+3. We should talk about dust amounts in case Centrifuge is interested to handle this specific edge case.
+
+4. To improve users' privacy we can integrate a Multi-vault router that aggregates deposits from multiple users and distributes them across different Centrifuge RWA vaults without exposing individual users' preferences.

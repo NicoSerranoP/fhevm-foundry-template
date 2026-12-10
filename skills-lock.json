@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "zama-protocol": {
+      "commit": "c3bc1c5c0a675f9f06afcc37aa7cd03b9134ed73",
+      "computedHash": "8ff17a4d8ed5ef76e5f781ca0961f43b9e354ecbf5171e2adb050576bd518833",
+      "skillPath": "skills/zama-protocol/SKILL.md",
+      "source": "zama-ai/skills",
+      "sourceType": "github"
+    },
+    "zama-solidity": {
+      "commit": "c3bc1c5c0a675f9f06afcc37aa7cd03b9134ed73",
+      "computedHash": "04bdbe29b96b0f79b927d913712a3aed134edc74ed26d052d0f38eb2f3c55340",
+      "skillPath": "skills/zama-solidity/SKILL.md",
+      "source": "zama-ai/skills",
+      "sourceType": "github"
+    },
+    "zama-typescript": {
+      "commit": "c3bc1c5c0a675f9f06afcc37aa7cd03b9134ed73",
+      "computedHash": "53d1c92a476f2ff642e97492ecc60306c5009aeaf45ebd5a217f72fb0dcc21c8",
+      "skillPath": "skills/zama-typescript/SKILL.md",
+      "source": "zama-ai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

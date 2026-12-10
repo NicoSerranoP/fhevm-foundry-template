@@ -71,6 +71,11 @@ jobs:
           path: dependencies
           key: soldeer-${{ hashFiles('soldeer.lock') }}
 
+      # Centrifuge's FullDeployer, which the confidential vault tests run, loads OnchainPMFactory from out-ir/
+      - run: forge build
+        env:
+          FOUNDRY_PROFILE: ir
+
       - run: forge test -vvv
 
   gitleaks:

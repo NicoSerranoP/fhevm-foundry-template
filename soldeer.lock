@@ -14,16 +14,16 @@ integrity = "67f415709d30b01d3876addb7e5bbaf3efc119cebe81dda10fb495163297b763"
 
 [[dependencies]]
 name = "@openzeppelin-confidential-contracts"
-version = "0.4.0"
+version = "0.5.3"
 git = "https://github.com/OpenZeppelin/openzeppelin-confidential-contracts.git"
-rev = "v0.4.0"
+rev = "4a4f6c71f58b75e391899b57e42e3b73d288dfe3"
 
 [[dependencies]]
 name = "@openzeppelin-contracts"
-version = "5.1.0"
-url = "https://soldeer-revisions.s3.amazonaws.com/@openzeppelin-contracts/5_1_0_19-10-2024_10:28:52_contracts.zip"
-checksum = "fd3d1ea561cb27897008aee18ada6e85f248eb161c86e4435272fc2b5777574f"
-integrity = "cb6cf6e878f2943b2291d5636a9d72ac51d43d8135896ceb6cf88d36c386f212"
+version = "5.6.1"
+url = "https://soldeer-revisions.s3.amazonaws.com/@openzeppelin-contracts/5_6_1_15-03-2026_09:19:50_contracts.zip"
+checksum = "a3b6bc661be858c7c27f60a1708cbebe8c71034b4cc1e9fe270d0a05b069352f"
+integrity = "bce03af7ada1eee21a7fff393f238bcd7cd75a022a4db55ffb6b0dbb32433d35"
 
 [[dependencies]]
 name = "@openzeppelin-contracts-upgradeable"
@@ -33,10 +33,16 @@ checksum = "87854223d14941d6fda3d78d900217e79e25755ea5bc48beca035766fa6a4e7e"
 integrity = "826fb621339dcee4261f848b283ec86364743d3c289d61f621747d95e315215a"
 
 [[dependencies]]
+name = "centrifuge-protocol"
+version = "2b960dc"
+git = "https://github.com/NicoSerranoP/protocol.git"
+rev = "2b960dcdd622a65ef662d7a3d3ab5307b7d01c49"
+
+[[dependencies]]
 name = "forge-fhevm"
-version = "eba2324"
+version = "062a5f0"
 git = "https://github.com/zama-ai/forge-fhevm.git"
-rev = "eba232440117cf17e0f45be7a337b5dd64a50635"
+rev = "062a5f037618206179addae3ef86f7d47a38ce18"
 
 [[dependencies]]
 name = "forge-std"
