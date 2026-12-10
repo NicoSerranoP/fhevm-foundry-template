@@ -6,7 +6,7 @@ import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfa
 
 import {IAsyncVault} from "centrifuge-protocol/src/vaults/interfaces/IAsyncVault.sol";
 
-import {VaultBatcher} from "./VaultBatcher.sol";
+import {VaultBatcher} from "VaultBatcher.sol";
 
 /// @notice Confidential redemptions from an async ERC-7540 vault: users join with cShare and claim cAsset
 ///         (e.g. cUSDC), including whatever the share price gained since they deposited.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.27;
 
-import {FHE, euint64} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
@@ -107,6 +107,9 @@ abstract contract VaultBatcher is ZamaEthereumConfig, Ownable, BatcherConfidenti
     /// @dev A wrapper's underlying token is not the vault's `expected` token
     error TokenMismatch(address expected, address actual);
 
+    /// @dev The beneficiary cannot be the zero address
+    error InvalidBeneficiary();
+
     constructor(
         IAsyncVault vault_,
         IERC7984ERC20Wrapper fromToken_,
@@ -135,6 +138,37 @@ abstract contract VaultBatcher is ZamaEthereumConfig, Ownable, BatcherConfidenti
         _dispatchedAt[batchId] = block.timestamp;
         super.dispatchBatch();
         _openedAt[batchId + 1] = block.timestamp;
+    }
+
+    /// @notice Accepts a router-verified confidential allocation, pulls its tokens from the caller and credits them
+    ///         to `beneficiary`. An empty proof is valid when the caller already has access to the handle, as the
+    ///         multi-vault router grants this batcher transient access before calling.
+    function join(address beneficiary, externalEuint64 encryptedAmount, bytes calldata inputProof)
+        external
+        nonReentrant
+        returns (euint64 joined)
+    {
+        require(beneficiary != address(0), InvalidBeneficiary());
+
+        euint64 amount = FHE.fromExternal(encryptedAmount, inputProof);
+        FHE.allowTransient(amount, address(fromToken()));
+        euint64 transferred = fromToken().confidentialTransferFrom(msg.sender, address(this), amount);
+        joined = _join(beneficiary, transferred);
+    }
+
+    /// @notice Minimum time a batch remains open, as expected by Zama's vault SDK.
+    function batchMinBatchAge(uint256) external view returns (uint256) {
+        return minBatchAge;
+    }
+
+    /// @notice This batcher does not implement pausing.
+    function paused() external pure returns (bool) {
+        return false;
+    }
+
+    /// @notice This batcher does not close; its current batch remains joinable after dispatch opens the next one.
+    function closed() external pure returns (bool) {
+        return false;
     }
 
     /// @notice Asks the vault to cancel batch `batchId`'s request (ERC-7887). The owner may at any time, anyone
