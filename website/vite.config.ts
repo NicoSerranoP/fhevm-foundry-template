@@ -13,6 +13,9 @@ const isolation = {
 
 export default defineConfig({
   plugins: [react()],
+  // GitHub Project Pages is hosted below /<repository>/.
+  // Keep the default "/" for local development and other hosts.
+  base: process.env.BASE_PATH || "/",
   // The SDK spawns its encryption worker as a module worker
   worker: { format: "es" },
   server: { headers: isolation },
