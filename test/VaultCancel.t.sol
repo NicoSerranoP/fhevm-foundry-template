@@ -59,8 +59,8 @@ contract VaultCancelTest is VaultBaseTest {
         depositBatcher.quit(1);
         vm.prank(bob.addr);
         depositBatcher.quit(1);
-        assertEq(_balanceOf(alice, cUSDC), 100e6);
-        assertEq(_balanceOf(bob, cUSDC), 50e6);
+        assertEq(_balanceOf(alice, cUsdc), 100e6);
+        assertEq(_balanceOf(bob, cUsdc), 50e6);
     }
 
     function test_cancelRequest_ownerRefundsTheWholeRedemption() public {
@@ -104,7 +104,7 @@ contract VaultCancelTest is VaultBaseTest {
         _assertState(depositBatcher, 1, BatcherConfidential.BatchState.Canceled);
         vm.prank(alice.addr);
         depositBatcher.quit(1);
-        assertEq(_balanceOf(alice, cUSDC), 100e6);
+        assertEq(_balanceOf(alice, cUsdc), 100e6);
     }
 
     function test_cancelRequest_deadlineRunsFromTheRequest() public {
@@ -130,14 +130,29 @@ contract VaultCancelTest is VaultBaseTest {
         depositBatcher.cancelRequest(1);
     }
 
-    function test_cancelRequest_revertsBeforeTheRequest() public {
+    function test_cancelRequest_beforeTheRequestCancelsTheBatch() public {
         _shieldAndJoin(alice, 100e6);
         vm.warp(block.timestamp + MIN_BATCH_AGE);
         depositBatcher.dispatchBatch();
+        uint256 cancelableAt = block.timestamp + CALLBACK_DEADLINE;
+        assertEq(depositBatcher.cancelableAt(1), cancelableAt);
 
-        vm.expectRevert(abi.encodeWithSelector(VaultBatcher.NotRequested.selector, 1));
+        // The vault has not taken the request (it may be refusing it): anyone may cancel the batch from the
+        // deadline, counted from the dispatch, and the owner at any time
+        vm.expectRevert(abi.encodeWithSelector(VaultBatcher.CancelTooEarly.selector, 1, cancelableAt));
+        vm.prank(carol.addr);
+        depositBatcher.cancelRequest(1);
         vm.prank(owner);
         depositBatcher.cancelRequest(1);
+
+        // The callback then cancels the batch instead of requesting it
+        _settle(depositBatcher, 1);
+        _assertState(depositBatcher, 1, BatcherConfidential.BatchState.Canceled);
+        assertFalse(depositBatcher.requested(1));
+        assertEq(vault.pendingDepositRequest(0, address(depositBatcher)), 0);
+        vm.prank(alice.addr);
+        depositBatcher.quit(1);
+        assertEq(_balanceOf(alice, cUsdc), 100e6);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -173,9 +188,9 @@ contract VaultCancelTest is VaultBaseTest {
         depositBatcher.claim(1, alice.addr);
         depositBatcher.claim(1, bob.addr);
         assertEq(_balanceOf(alice, cShare), 45e6);
-        assertEq(_balanceOf(alice, cUSDC), 15e6);
+        assertEq(_balanceOf(alice, cUsdc), 15e6);
         assertEq(_balanceOf(bob, cShare), 30e6);
-        assertEq(_balanceOf(bob, cUSDC), 10e6);
+        assertEq(_balanceOf(bob, cUsdc), 10e6);
     }
 
     function test_split_queuedCancelOnARedemption() public {
@@ -197,7 +212,7 @@ contract VaultCancelTest is VaultBaseTest {
 
         // 60 shares redeemed at price 1 and the other 40 back, wrapped into cShare again
         redeemBatcher.claim(1, alice.addr);
-        assertEq(_balanceOf(alice, cUSDC), 60e6);
+        assertEq(_balanceOf(alice, cUsdc), 60e6);
         assertEq(_balanceOf(alice, cShare), 40e6);
         assertEq(IERC20(shareToken).balanceOf(address(redeemBatcher)), 0);
     }
@@ -217,7 +232,7 @@ contract VaultCancelTest is VaultBaseTest {
 
         depositBatcher.claim(1, alice.addr);
         assertEq(_balanceOf(alice, cShare), 60e6);
-        assertEq(_balanceOf(alice, cUSDC), 40e6);
+        assertEq(_balanceOf(alice, cUsdc), 40e6);
     }
 
     /// @dev A Centrifuge v3.3 limitation out of the batcher's reach, pinned here so that a fix upstream shows: with
@@ -287,14 +302,14 @@ contract VaultCancelTest is VaultBaseTest {
 
         depositBatcher.claim(1, alice.addr);
         depositBatcher.claim(1, bob.addr);
-        uint256 refunded = _balanceOf(alice, cUSDC) + _balanceOf(bob, cUSDC);
+        uint256 refunded = _balanceOf(alice, cUsdc) + _balanceOf(bob, cUsdc);
         assertLe(refunded, 100e6 - 70_000_001);
         assertGe(refunded, 100e6 - 70_000_001 - 2);
 
         // The open batch kept every unit: Dave quits whole, and batch 2 dispatches with Carol's 30
         vm.prank(dave.addr);
         depositBatcher.quit(2);
-        assertEq(_balanceOf(dave, cUSDC), 20e6);
+        assertEq(_balanceOf(dave, cUsdc), 20e6);
         assertEq(_dispatchAndRequest(depositBatcher, 2), 30e6);
     }
 
@@ -309,7 +324,7 @@ contract VaultCancelTest is VaultBaseTest {
         depositBatcher.claim(1, alice.addr);
         depositBatcher.claim(1, alice.addr);
         assertEq(_balanceOf(alice, cShare), 60e6);
-        assertEq(_balanceOf(alice, cUSDC), 40e6);
+        assertEq(_balanceOf(alice, cUsdc), 40e6);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -339,12 +354,12 @@ contract VaultCancelTest is VaultBaseTest {
         depositBatcher.claim(1, alice.addr);
         depositBatcher.claim(1, bob.addr);
         assertEq(_balanceOf(alice, cShare), 0);
-        assertEq(_balanceOf(alice, cUSDC), 59.7e6);
-        assertEq(_balanceOf(bob, cUSDC), 39.8e6);
+        assertEq(_balanceOf(alice, cUsdc), 59.7e6);
+        assertEq(_balanceOf(bob, cUsdc), 39.8e6);
         assertTrue(depositBatcher.refunded(1, alice.addr));
 
         depositBatcher.claim(1, alice.addr);
-        assertEq(_balanceOf(alice, cUSDC), 59.7e6);
+        assertEq(_balanceOf(alice, cUsdc), 59.7e6);
 
         // The batcher is free again, and the 0.5 shares the vault issued go to the next batch's output
         _shieldAndJoin(carol, 10e6);
@@ -379,7 +394,7 @@ contract VaultCancelTest is VaultBaseTest {
 
         redeemBatcher.claim(1, alice.addr);
         assertEq(_balanceOf(alice, cShare), 99.5e6);
-        assertEq(_balanceOf(alice, cUSDC), 0);
+        assertEq(_balanceOf(alice, cUsdc), 0);
 
         // The next redemption claims it with its own output
         _sendAndCall(bob, cShare, address(redeemBatcher), 10e6);
@@ -387,7 +402,7 @@ contract VaultCancelTest is VaultBaseTest {
         _fulfillRedeems(10e18);
         _settle(redeemBatcher, 2);
         redeemBatcher.claim(2, bob.addr);
-        assertEq(_balanceOf(bob, cUSDC), 10.5e6);
+        assertEq(_balanceOf(bob, cUsdc), 10.5e6);
         assertEq(vault.maxWithdraw(address(redeemBatcher)), 0);
     }
 
@@ -415,7 +430,7 @@ contract VaultCancelTest is VaultBaseTest {
 
         vm.prank(carol.addr);
         depositBatcher.quit(2);
-        assertEq(_balanceOf(carol, cUSDC), 10e6);
+        assertEq(_balanceOf(carol, cUsdc), 10e6);
         assertEq(vault.maxMint(address(depositBatcher)), 0.5e6 * SHARE_RATE);
         assertEq(IERC20(shareToken).balanceOf(address(depositBatcher)), 0);
 
@@ -445,7 +460,7 @@ contract VaultCancelTest is VaultBaseTest {
         assertEq(depositBatcher.exchangeRate(1), 0);
 
         depositBatcher.claim(1, alice.addr);
-        assertEq(_balanceOf(alice, cUSDC), 1999e6);
+        assertEq(_balanceOf(alice, cUsdc), 1999e6);
     }
 
     function test_refundOnly_fillTheVaultPaidNothingFor() public {
@@ -464,7 +479,7 @@ contract VaultCancelTest is VaultBaseTest {
         _settle(depositBatcher, 1);
         _assertState(depositBatcher, 1, BatcherConfidential.BatchState.Finalized);
         depositBatcher.claim(1, alice.addr);
-        assertEq(_balanceOf(alice, cUSDC), 2e6 - 1);
+        assertEq(_balanceOf(alice, cUsdc), 2e6 - 1);
     }
 
     function test_queuedCancel_fullApprovalSettlesWhole() public {
@@ -484,6 +499,6 @@ contract VaultCancelTest is VaultBaseTest {
         assertEq(depositBatcher.refundRate(1), 0);
         depositBatcher.claim(1, alice.addr);
         assertEq(_balanceOf(alice, cShare), 100e6);
-        assertEq(_balanceOf(alice, cUSDC), 0);
+        assertEq(_balanceOf(alice, cUsdc), 0);
     }
 }

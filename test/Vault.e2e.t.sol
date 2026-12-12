@@ -16,7 +16,7 @@ contract VaultE2ETest is VaultBaseTest {
         assertEq(
             _userDecrypt(alice, euint64.unwrap(depositBatcher.deposits(1, alice.addr)), address(depositBatcher)), 600e6
         );
-        assertEq(_balanceOf(alice, cUSDC), 0);
+        assertEq(_balanceOf(alice, cUsdc), 0);
 
         // 2. The batch is dispatched: only its aggregate is decrypted, and requested from the vault as one investor
         assertEq(_dispatchAndRequest(depositBatcher, 1), 1000e6);
@@ -46,7 +46,7 @@ contract VaultE2ETest is VaultBaseTest {
         assertEq(vault.pendingRedeemRequest(0, address(redeemBatcher)), 400e6 * SHARE_RATE);
 
         // 7. The pool manager approves the redemption and revokes the shares at price 1.1; the batcher claims the USDC
-        _fulfillRedeems(uint128(400e6 * SHARE_RATE));
+        _fulfillRedeems(400e18);
         _settle(redeemBatcher, 1);
         _assertState(redeemBatcher, 1, BatcherConfidential.BatchState.Finalized);
         assertEq(redeemBatcher.exchangeRate(1), 1.1e9); // 1.1 cUSDC per cShare
@@ -54,8 +54,8 @@ contract VaultE2ETest is VaultBaseTest {
         // 8. Each user claims their encrypted USDC, yield included, and keeps the rest of their shares
         redeemBatcher.claim(1, alice.addr);
         redeemBatcher.claim(1, bob.addr);
-        assertEq(_balanceOf(alice, cUSDC), 330e6);
-        assertEq(_balanceOf(bob, cUSDC), 110e6);
+        assertEq(_balanceOf(alice, cUsdc), 330e6);
+        assertEq(_balanceOf(bob, cUsdc), 110e6);
         assertEq(_balanceOf(alice, cShare), 300e6);
         assertEq(_balanceOf(bob, cShare), 300e6);
 
@@ -68,10 +68,10 @@ contract VaultE2ETest is VaultBaseTest {
 
     /// @dev `user` unwraps their whole cUSDC balance: the amount is decrypted publicly and the USDC released
     function _unshieldAll(Account memory user) internal {
-        euint64 balance = cUSDC.confidentialBalanceOf(user.addr);
+        euint64 balance = cUsdc.confidentialBalanceOf(user.addr);
         vm.prank(user.addr);
-        bytes32 unwrapId = cUSDC.unwrap(user.addr, user.addr, balance);
+        bytes32 unwrapId = cUsdc.unwrap(user.addr, user.addr, balance);
         (uint64 cleartext, bytes memory proof) = _publicDecrypt(unwrapId);
-        cUSDC.finalizeUnwrap(unwrapId, cleartext, proof);
+        cUsdc.finalizeUnwrap(unwrapId, cleartext, proof);
     }
 }

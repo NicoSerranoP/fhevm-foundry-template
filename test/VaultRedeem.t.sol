@@ -33,21 +33,21 @@ contract VaultRedeemTest is VaultBaseTest {
         _sendAndCall(alice, cShare, address(redeemBatcher), 100e6);
         _sendAndCall(bob, cShare, address(redeemBatcher), 33e6);
         _dispatchAndRequest(redeemBatcher, 1);
-        _fulfillRedeems(uint128(133e6 * SHARE_RATE));
+        _fulfillRedeems(133e18);
         _settle(redeemBatcher, 1);
 
         // 133 shares at 1.234567891 are worth 164.197529503... USDC; the vault rounds down, in the pool's favour, to
         // 164.197529. The batcher withdraws all of it: nothing is left claimable at the vault (redeeming `maxRedeem`
         // shares instead would round down twice and leave 0.000001 USDC there)
-        uint256 proceeds = cUSDC.inferredTotalSupply();
+        uint256 proceeds = cUsdc.inferredTotalSupply();
         assertEq(proceeds, 164_197_529);
         assertEq(vault.maxWithdraw(address(redeemBatcher)), 0);
         assertEq(redeemBatcher.exchangeRate(1), 1_234_567_887); // 164.197529 / 133, rounded down
 
         redeemBatcher.claim(1, alice.addr);
         redeemBatcher.claim(1, bob.addr);
-        uint256 aliceProceeds = _balanceOf(alice, cUSDC);
-        uint256 bobProceeds = _balanceOf(bob, cUSDC);
+        uint256 aliceProceeds = _balanceOf(alice, cUsdc);
+        uint256 bobProceeds = _balanceOf(bob, cUsdc);
         assertEq(aliceProceeds, 123_456_788); // 100 * 1.234567887, rounded down
         assertEq(bobProceeds, 40_740_740); // 33 * 1.234567887, rounded down
         assertLe(aliceProceeds + bobProceeds, proceeds);

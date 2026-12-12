@@ -23,6 +23,8 @@ abstract contract VaultBaseTest is CentrifugePoolTest {
     uint256 internal constant CALLBACK_DEADLINE = 7 days;
     /// @dev The share token has 18 decimals and cShare 6: one cShare unit wraps 1e12 share units
     uint256 internal constant SHARE_RATE = 1e12;
+    /// @dev The least value a batch puts through the vault: 1 USDC
+    uint256 internal constant MIN_ASSETS = 1e6;
 
     DepositVaultBatcher internal depositBatcher;
     RedeemVaultBatcher internal redeemBatcher;
@@ -34,8 +36,10 @@ abstract contract VaultBaseTest is CentrifugePoolTest {
     function setUp() public virtual override {
         super.setUp();
 
-        depositBatcher = new DepositVaultBatcher(vault, cUSDC, cShare, MIN_BATCH_AGE, CALLBACK_DEADLINE, owner);
-        redeemBatcher = new RedeemVaultBatcher(vault, cShare, cUSDC, MIN_BATCH_AGE, CALLBACK_DEADLINE, owner);
+        depositBatcher =
+            new DepositVaultBatcher(vault, cUsdc, cShare, MIN_BATCH_AGE, CALLBACK_DEADLINE, MIN_ASSETS, owner);
+        redeemBatcher =
+            new RedeemVaultBatcher(vault, cShare, cUsdc, MIN_BATCH_AGE, CALLBACK_DEADLINE, MIN_ASSETS, owner);
 
         alice = makeAccount("alice");
         bob = makeAccount("bob");
@@ -47,8 +51,8 @@ abstract contract VaultBaseTest is CentrifugePoolTest {
 
     /// @dev `user` shields `amount` USDC and joins the open deposit batch with all of it
     function _shieldAndJoin(Account memory user, uint64 amount) internal {
-        _shieldUSDC(user.addr, amount);
-        _sendAndCall(user, cUSDC, address(depositBatcher), amount);
+        _shieldUsdc(user.addr, amount);
+        _sendAndCall(user, cUsdc, address(depositBatcher), amount);
     }
 
     /// @dev `user` goes through a whole deposit batch of their own and claims: at share price 1, `amount` cShare

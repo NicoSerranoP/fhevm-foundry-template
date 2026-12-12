@@ -8,7 +8,7 @@ import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfa
 
 import {CentrifugeIntegrationTest} from "centrifuge-protocol/test/integration/Integration.t.sol";
 import {BatchRequestManagerCallLib} from "centrifuge-protocol/test/vaults/utils/BatchRequestManagerCallLib.sol";
-import {MockUSDC} from "centrifuge-protocol/script/sepolia/MockUSDC.sol";
+import {MockUSDC} from "./MockUSDC.sol";
 import {D18, d18} from "centrifuge-protocol/src/misc/types/D18.sol";
 import {CastLib} from "centrifuge-protocol/src/misc/libraries/CastLib.sol";
 import {PoolId} from "centrifuge-protocol/src/core/types/PoolId.sol";
@@ -23,10 +23,12 @@ import {VaultUpdateKind, ManagerKind} from "centrifuge-protocol/src/core/messagi
 import {IShareTokenRegistrar} from "centrifuge-protocol/src/token/interfaces/IShareTokenRegistrar.sol";
 import {USD_ID} from "centrifuge-protocol/src/deployment/Currencies.sol";
 import {IAsyncVault} from "centrifuge-protocol/src/vaults/interfaces/IAsyncVault.sol";
+import {IShareToken} from "centrifuge-protocol/src/token/interfaces/IShareToken.sol";
 
 import {Vm} from "forge-std/Vm.sol";
 
 import {ConfidentialWrapper} from "../../src/ConfidentialWrapper.sol";
+import {ConfidentialShareWrapper} from "../../src/ConfidentialShareWrapper.sol";
 
 /// @notice A full Centrifuge protocol (hub and spoke on one chain) with one pool built the way the fork's
 ///         script/sepolia/PoolSetup.s.sol builds it on Sepolia, the FHEVM mocks, and the pool manager's
@@ -49,7 +51,7 @@ abstract contract CentrifugePoolTest is FhevmTest, CentrifugeIntegrationTest {
     IAsyncVault internal vault;
     address internal shareToken;
 
-    ConfidentialWrapper internal cUSDC;
+    ConfidentialWrapper internal cUsdc;
     ConfidentialWrapper internal cShare;
 
     function setUp() public virtual override(FhevmTest, CentrifugeIntegrationTest) {
@@ -60,8 +62,8 @@ abstract contract CentrifugePoolTest is FhevmTest, CentrifugeIntegrationTest {
         usdc = new MockUSDC();
         _createPool();
 
-        cUSDC = new ConfidentialWrapper(IERC20(address(usdc)), "Confidential USDC", "cUSDC", "");
-        cShare = new ConfidentialWrapper(IERC20(shareToken), "Confidential Test Share", "cTSHARE", "");
+        cUsdc = new ConfidentialWrapper(IERC20(address(usdc)), "Confidential USDC", "cUSDC", "");
+        cShare = new ConfidentialShareWrapper(IShareToken(shareToken), "Confidential Test Share", "cTSHARE", "");
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -143,7 +145,7 @@ abstract contract CentrifugePoolTest is FhevmTest, CentrifugeIntegrationTest {
         shareToken = address(spokeRegistry.shareToken(poolId, scId));
     }
 
-    function _linkedVault() internal returns (address linked) {
+    function _linkedVault() internal view returns (address linked) {
         Vm.Log[] memory logs = vm.getRecordedLogs();
         for (uint256 i; i < logs.length; i++) {
             if (logs[i].topics[0] == ISpokeRegistry.LinkVault.selector) {
@@ -232,12 +234,12 @@ abstract contract CentrifugePoolTest is FhevmTest, CentrifugeIntegrationTest {
     }
 
     /// @dev Mints `amount` USDC to `user` and shields it into cUSDC (public, like any wrap)
-    function _shieldUSDC(address user, uint64 amount) internal {
+    function _shieldUsdc(address user, uint64 amount) internal {
         _nextBlock();
-        usdc.faucet(user, amount);
+        usdc.mint(user, amount);
         vm.startPrank(user);
-        usdc.approve(address(cUSDC), amount);
-        cUSDC.wrap(user, amount);
+        usdc.approve(address(cUsdc), amount);
+        cUsdc.wrap(user, amount);
         vm.stopPrank();
     }
 

@@ -54,6 +54,6 @@ contract VaultDepositTest is VaultBaseTest {
         vm.prank(alice.addr);
         depositBatcher.quit(1);
 
-        assertEq(_balanceOf(alice, cUSDC), 100e6);
+        assertEq(_balanceOf(alice, cUsdc), 100e6);
     }
 }

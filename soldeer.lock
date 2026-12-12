@@ -34,9 +34,9 @@ integrity = "826fb621339dcee4261f848b283ec86364743d3c289d61f621747d95e315215a"
 
 [[dependencies]]
 name = "centrifuge-protocol"
-version = "2b960dc"
+version = "main"
 git = "https://github.com/NicoSerranoP/protocol.git"
-rev = "2b960dcdd622a65ef662d7a3d3ab5307b7d01c49"
+rev = "284683cdad111f212e2c5d4622fb0e1514b10c6f"
 
 [[dependencies]]
 name = "forge-fhevm"

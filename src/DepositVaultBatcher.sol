@@ -8,7 +8,7 @@ import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfa
 
 import {IAsyncVault} from "centrifuge-protocol/src/vaults/interfaces/IAsyncVault.sol";
 
-import {VaultBatcher} from "VaultBatcher.sol";
+import {VaultBatcher} from "./VaultBatcher.sol";
 
 /// @notice Confidential deposits into an async ERC-7540 vault: users join with cAsset (e.g. cUSDC) and claim
 ///         cShare, the confidential wrapper of the vault's share token.
@@ -24,8 +24,9 @@ contract DepositVaultBatcher is VaultBatcher {
         IERC7984ERC20Wrapper cShare,
         uint256 minBatchAge_,
         uint256 callbackDeadline_,
+        uint256 minAssets_,
         address owner_
-    ) VaultBatcher(vault_, cAsset, cShare, minBatchAge_, callbackDeadline_, owner_) {
+    ) VaultBatcher(vault_, cAsset, cShare, minBatchAge_, callbackDeadline_, minAssets_, owner_) {
         _checkUnderlying(cAsset, vault_.asset());
         _checkUnderlying(cShare, vault_.share());
     }
@@ -36,32 +37,53 @@ contract DepositVaultBatcher is VaultBatcher {
     }
 
     function _vaultRequest(uint256 assets) internal override {
-        IERC20(vault.asset()).forceApprove(address(vault), assets);
-        vault.requestDeposit(assets, address(this), address(this));
+        IERC20(VAULT.asset()).forceApprove(address(VAULT), assets);
+        VAULT.requestDeposit(assets, address(this), address(this));
     }
 
     function _vaultCancel() internal override {
-        vault.cancelDepositRequest(REQUEST_ID, address(this));
+        VAULT.cancelDepositRequest(REQUEST_ID, address(this));
     }
 
     function _vaultClaim(uint256 shares) internal override {
-        vault.mint(shares, address(this), address(this));
+        VAULT.mint(shares, address(this), address(this));
     }
 
     function _vaultClaimCancel() internal override {
-        vault.claimCancelDepositRequest(REQUEST_ID, address(this), address(this));
+        VAULT.claimCancelDepositRequest(REQUEST_ID, address(this), address(this));
     }
 
     function _vaultPending() internal view override returns (uint256) {
-        return vault.pendingDepositRequest(REQUEST_ID, address(this));
+        return VAULT.pendingDepositRequest(REQUEST_ID, address(this));
     }
 
     function _vaultClaimable() internal view override returns (uint256) {
-        return vault.maxMint(address(this));
+        return VAULT.maxMint(address(this));
     }
 
     function _vaultClaimableCancel() internal view override returns (uint256) {
-        return vault.claimableCancelDepositRequest(REQUEST_ID, address(this));
+        return VAULT.claimableCancelDepositRequest(REQUEST_ID, address(this));
+    }
+
+    function _vaultCancelPending() internal view override returns (bool) {
+        return VAULT.pendingCancelDepositRequest(REQUEST_ID, address(this));
+    }
+
+    function _vaultFilled() internal view override returns (uint256) {
+        return VAULT.maxDeposit(address(this));
+    }
+
+    /// @dev The vault's books against its views: `maxMint` and `maxDeposit` read zero while the batcher may not
+    ///      receive shares, `claimableCancelDepositRequest` while it may not move them
+    function _vaultHeld() internal view override returns (bool) {
+        (uint128 maxMint,,,,,, uint128 cancelled,,,) = VAULT.asyncManager().investments(VAULT, address(this));
+        return VAULT.maxMint(address(this)) != maxMint
+            || VAULT.claimableCancelDepositRequest(REQUEST_ID, address(this)) != cancelled;
+    }
+
+    /// @dev The assets the fill took, at the price the vault issued its shares
+    function _fillValue(uint256 filled, uint256) internal pure override returns (uint256) {
+        return filled;
     }
 
     function _assetValue(uint256 assets) internal pure override returns (uint256) {

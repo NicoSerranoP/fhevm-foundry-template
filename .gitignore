@@ -8,6 +8,7 @@ dependencies/
 # Env
 .env
 .env.*
+!.env.example
 
 
 # Docs
@@ -18,3 +19,5 @@ docs/book/
 
 # Centrifuge OnchainPM via-IR build (FOUNDRY_PROFILE=ir)
 out-ir/
+
+broadcast/

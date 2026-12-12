@@ -19,7 +19,7 @@ isolate = true
 ignored_error_codes = ["license", "code-size", "init-code-size", "transient-storage", "too-many-warnings"]
 # The Centrifuge deployment records (read) and this project's own (read-write), see script/sepolia
 fs_permissions = [
-  { access = "read", path = "dependencies/centrifuge-protocol-2b960dc/deployments" },
+  { access = "read", path = "dependencies/centrifuge-protocol-main/deployments" },
   { access = "read-write", path = "deployments" },
   # Centrifuge's FullDeployer reads OnchainPMFactory's bytecode from here, see [profile.ir]
   { access = "read", path = "out-ir" },
@@ -31,15 +31,15 @@ fs_permissions = [
 # sit on the deployer and not on src/: this project's contracts import Centrifuge's interfaces, and keep 800 runs.
 additional_compiler_profiles = [{ name = "centrifuge", optimizer_runs = 1 }]
 compilation_restrictions = [
-  { paths = "dependencies/centrifuge-protocol-2b960dc/script/deploy/**", max_optimizer_runs = 1 },
+  { paths = "dependencies/centrifuge-protocol-main/script/deploy/**", max_optimizer_runs = 1 },
 ]
 
 # Centrifuge compiles OnchainPM (weiroll VM) apart, with via_ir, and its FullDeployer, which the integration tests
 # run, loads the bytecode from out-ir/. Build it once before `forge test`: FOUNDRY_PROFILE=ir forge build
 [profile.ir]
-src = "dependencies/centrifuge-protocol-2b960dc/src-ir"
-test = "dependencies/centrifuge-protocol-2b960dc/src-ir"
-script = "dependencies/centrifuge-protocol-2b960dc/src-ir"
+src = "dependencies/centrifuge-protocol-main/src-ir"
+test = "dependencies/centrifuge-protocol-main/src-ir"
+script = "dependencies/centrifuge-protocol-main/src-ir"
 out = "out-ir"
 libs = ["dependencies"]
 solc = "0.8.28"
@@ -53,6 +53,10 @@ ignored_error_codes = ["license", "code-size", "init-code-size", "transient-stor
 
 [profile.ir.lint]
 lint_on_build = false
+
+[lint]
+# Zama's router, kept byte-identical to the source verified on Sepolia (test/utils/router/README.md)
+ignore = ["test/utils/router/**/*.sol"]
 
 [fuzz]
 runs = 256
@@ -68,7 +72,7 @@ forge-std = "1.14.0"
 "@encrypted-types" = "0.0.4"
 "@fhevm-solidity" = "0.11.1"
 forge-fhevm = { version = "062a5f0", git = "https://github.com/zama-ai/forge-fhevm.git", rev = "062a5f037618206179addae3ef86f7d47a38ce18" }
-centrifuge-protocol = { version = "2b960dc", git = "https://github.com/NicoSerranoP/protocol.git", rev = "2b960dcdd622a65ef662d7a3d3ab5307b7d01c49" }
+centrifuge-protocol = { version = "main", git = "https://github.com/NicoSerranoP/protocol.git", branch = "main" }
 
 [soldeer]
 remappings_version = false

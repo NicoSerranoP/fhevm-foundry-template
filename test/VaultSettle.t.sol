@@ -109,8 +109,8 @@ contract VaultSettleTest is VaultBaseTest {
         depositBatcher.quit(1);
         vm.prank(bob.addr);
         depositBatcher.quit(1);
-        assertEq(_balanceOf(alice, cUSDC), 0.6e6);
-        assertEq(_balanceOf(bob, cUSDC), 0.3e6);
+        assertEq(_balanceOf(alice, cUsdc), 0.6e6);
+        assertEq(_balanceOf(bob, cUsdc), 0.3e6);
     }
 
     function test_request_sendsABatchWorthTheMinimum() public {

@@ -17,6 +17,9 @@ import {CentrifugeContext} from "./CentrifugeContext.sol";
 ///
 ///         updateSharePrice(price) moves the share price (18 decimals) the next issuance or revocation uses: how
 ///         the pool's yield reaches the redeem batcher. `notify*` is open to anyone.
+///
+///         updateHubManager(who, canManage) adds or removes a manager of the pool, such as the website's keeper key
+///         (VITE_KEEPER_PRIVATE_KEY), which then runs the steps above from the browser or `npm run keeper`.
 contract PoolManager is CentrifugeContext {
     using CastLib for *;
 
@@ -77,6 +80,13 @@ contract PoolManager is CentrifugeContext {
             requestManager.maxRedeemClaims(poolId, scId, investor.toBytes32(), assetId),
             msg.sender
         );
+        vm.stopBroadcast();
+    }
+
+    function updateHubManager(address who, bool canManage) external {
+        _load();
+        vm.startBroadcast();
+        hub.updateHubManager(poolId, who, canManage);
         vm.stopBroadcast();
     }
 
