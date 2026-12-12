@@ -13,4 +13,7 @@ export const zamaConfig = createConfig({
   chains: [{ ...sepoliaFhe, network: RPC_URL }],
   wagmiConfig,
   relayers: { [sepoliaFhe.id]: web() },
+  // Keep each account's privacy key when the app switches between the visitor's wallet and the demo account:
+  // permits and decrypted values stay keyed by account, and the demo clears its own key when it ends
+  clearCredentialsOnWalletChange: false,
 });

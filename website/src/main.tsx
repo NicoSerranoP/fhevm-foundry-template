@@ -9,6 +9,7 @@ import { PrivacyKeyProvider } from "./components/PrivacyKeyProvider";
 import { ToastProvider } from "./components/Toasts";
 import { wagmiConfig } from "./config/wagmi";
 import { zamaConfig } from "./config/zama";
+import { DemoProvider } from "./demo/DemoProvider";
 import "@fontsource-variable/inter";
 import "./index.css";
 
@@ -23,7 +24,9 @@ createRoot(document.getElementById("root")!).render(
         <ZamaProvider config={zamaConfig}>
           <ToastProvider>
             <PrivacyKeyProvider>
-              <App />
+              <DemoProvider>
+                <App />
+              </DemoProvider>
             </PrivacyKeyProvider>
           </ToastProvider>
         </ZamaProvider>

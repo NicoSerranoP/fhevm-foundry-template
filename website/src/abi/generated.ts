@@ -614,6 +614,11 @@ export const batcherAbi = [
   },
   {
     "type": "error",
+    "name": "InvalidBeneficiary",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "InvalidCallbackDeadline",
     "inputs": []
   },
@@ -642,21 +647,21 @@ export const batcherAbi = [
   },
   {
     "type": "error",
+    "name": "InvalidMinAssets",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidMinBatchAge",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "InvalidWrapperToken",
     "inputs": [
       {
         "name": "token",
         "type": "address"
-      }
-    ]
-  },
-  {
-    "type": "error",
-    "name": "NotRequested",
-    "inputs": [
-      {
-        "name": "batchId",
-        "type": "uint256"
       }
     ]
   },
@@ -715,6 +720,20 @@ export const batcherAbi = [
     "inputs": [
       {
         "name": "token",
+        "type": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "SenderNotAllowedToUseHandle",
+    "inputs": [
+      {
+        "name": "handle",
+        "type": "bytes32"
+      },
+      {
+        "name": "sender",
         "type": "address"
       }
     ]
@@ -982,19 +1001,33 @@ export const wrapperAbi = [
   },
   {
     "type": "error",
+    "name": "TransferRestricted",
+    "inputs": [
+      {
+        "name": "from",
+        "type": "address"
+      },
+      {
+        "name": "to",
+        "type": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
     "name": "ZamaProtocolUnsupported",
     "inputs": []
   }
 ] as const;
 
-export const mockUsdcAbi = [
+export const usdcAbi = [
   {
     "type": "function",
     "name": "balanceOf",
     "stateMutability": "view",
     "inputs": [
       {
-        "name": "user",
+        "name": "account",
         "type": "address"
       }
     ],
@@ -1019,7 +1052,7 @@ export const mockUsdcAbi = [
   },
   {
     "type": "function",
-    "name": "faucet",
+    "name": "mint",
     "stateMutability": "nonpayable",
     "inputs": [
       {
@@ -1027,7 +1060,7 @@ export const mockUsdcAbi = [
         "type": "address"
       },
       {
-        "name": "value",
+        "name": "amount",
         "type": "uint256"
       }
     ],
@@ -1044,46 +1077,6 @@ export const mockUsdcAbi = [
         "type": "string"
       }
     ]
-  },
-  {
-    "type": "error",
-    "name": "FileUnrecognizedParam",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "InsufficientAllowance",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "InsufficientBalance",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "InvalidAddress",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "InvalidPermit",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "InvalidSigner",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "NotAuthorized",
-    "inputs": []
-  },
-  {
-    "type": "error",
-    "name": "PermitExpired",
-    "inputs": []
   }
 ] as const;
 

@@ -3,7 +3,7 @@ import { UnshieldAlreadyFinalizedError } from "@zama-fhe/sdk";
 import { useState } from "react";
 import { useAccount } from "wagmi";
 
-import { mockUsdcAbi } from "../abi/generated";
+import { usdcAbi } from "../abi/generated";
 import { pool, SYMBOLS, type ConfidentialVault } from "../config/deployment";
 import { useAction } from "../hooks/useAction";
 import { useGate } from "../hooks/useGate";
@@ -66,7 +66,7 @@ export function WalletPanel({
             onRun={() =>
               faucetAction.run(
                 (ctx) =>
-                  send(ctx, { address: pool.usdc, abi: mockUsdcAbi, functionName: "faucet", args: [address!, FAUCET_AMOUNT] }),
+                  send(ctx, { address: pool.usdc, abi: usdcAbi, functionName: "mint", args: [address!, FAUCET_AMOUNT] }),
                 { success: "Minted 1,000 test USDC" },
               )
             }
@@ -80,7 +80,7 @@ export function WalletPanel({
       <div className="stack-sm">
         <AmountInput
           id="shield-amount"
-          label="Shield USDC → cUSDC"
+          label="Move USDC from wallet to private balance"
           unit="USDC"
           value={shieldInput}
           onChange={(v) => {
@@ -110,11 +110,11 @@ export function WalletPanel({
                 setShieldInput("");
                 return result;
               },
-              { success: `Shielded ${formatAmount(shieldAmount!)} USDC`, successBody: "Your cUSDC balance is encrypted." },
+              { success: `Moved ${formatAmount(shieldAmount!)} USDC into your private balance`, successBody: "Your balance is encrypted." },
             )
           }
         >
-          {shieldTooMuch ? "Not enough USDC" : "Shield"}
+          {shieldTooMuch ? "Not enough USDC" : "Move into private balance"}
         </ActionButton>
         <ActionError action={shieldAction} />
       </div>
@@ -125,7 +125,7 @@ export function WalletPanel({
         {pending.data && (
           <Notice kind="warn">
             <div className="stack-sm">
-              <span>An unshield was interrupted before its USDC was released.</span>
+              <span>A transfer back to your wallet was interrupted before the USDC was released.</span>
               <ActionButton
                 small
                 variant="secondary"
@@ -145,7 +145,7 @@ export function WalletPanel({
                   )
                 }
               >
-                Resume unshield
+                Resume transfer
               </ActionButton>
               <ActionError action={resumeAction} />
             </div>
@@ -153,7 +153,7 @@ export function WalletPanel({
         )}
         <AmountInput
           id="unshield-amount"
-          label="Unshield cUSDC → USDC"
+          label="Move USDC from private balance to wallet"
           unit={SYMBOLS.cUSDC}
           value={unshieldInput}
           onChange={(v) => {
@@ -162,7 +162,7 @@ export function WalletPanel({
           }}
           invalid={unshieldTooMuch}
           onMax={cUSDC !== undefined && cUSDC > 0n ? () => setUnshieldInput(toInputValue(cUSDC)) : undefined}
-          available={cUSDC !== undefined ? `${formatAmount(cUSDC)} cUSDC` : undefined}
+          available={cUSDC !== undefined ? `${formatAmount(cUSDC)} private USDC` : undefined}
         />
         <ActionButton
           block
@@ -193,15 +193,15 @@ export function WalletPanel({
                   throw error;
                 }
               },
-              { success: `Unshielded ${formatAmount(unshieldAmount!)} cUSDC`, successBody: "The USDC is back in your public wallet." },
+              { success: `Moved ${formatAmount(unshieldAmount!)} USDC to your wallet`, successBody: "The amount is now public." },
             )
           }
         >
-          {unshieldTooMuch ? "Not enough cUSDC" : "Unshield"}
+          {unshieldTooMuch ? "Not enough USDC" : "Move to wallet"}
         </ActionButton>
         <p className="hint">
-          Unshielding makes the amount public: the Zama network decrypts it so the wrapper can release your USDC. It
-          takes two transactions.
+          Moving USDC back to your wallet makes that amount public. The Zama network confirms the amount before it
+          releases your USDC; this takes two transactions.
         </p>
         <ActionError action={unshieldAction} />
       </div>

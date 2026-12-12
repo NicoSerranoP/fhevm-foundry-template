@@ -68,15 +68,16 @@ const CONTRACTS = {
     extraErrors: CENTRIFUGE_REQUEST_ERRORS,
   },
   wrapper: {
-    file: "ConfidentialWrapper.sol",
-    name: "ConfidentialWrapper",
+    file: "ConfidentialShareWrapper.sol",
+    name: "ConfidentialShareWrapper",
     functions: ["rate", "underlying", "decimals", "symbol", "confidentialBalanceOf"],
     events: [],
   },
-  mockUsdc: {
-    file: "MockUSDC.sol",
-    name: "MockUSDC",
-    functions: ["faucet", "balanceOf", "decimals", "symbol"],
+  // The pool's USDC on Sepolia, Zama's mock: anyone can mint (script/sepolia/IMintableERC20.sol)
+  usdc: {
+    file: "IMintableERC20.sol",
+    name: "IMintableERC20",
+    functions: ["mint", "balanceOf", "decimals", "symbol"],
     events: [],
   },
   asyncVault: {

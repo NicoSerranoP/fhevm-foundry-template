@@ -101,6 +101,6 @@ export function sideConfig(vault: ConfidentialVault, side: Side): SideConfig {
         toToken: vault.cUSDC,
         fromSymbol: SYMBOLS.cShare,
         toSymbol: SYMBOLS.cUSDC,
-        title: "Redeem",
+        title: "Withdraw",
       };
 }

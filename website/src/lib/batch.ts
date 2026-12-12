@@ -102,7 +102,7 @@ export const refundAmount = (deposit: bigint, refundRate: bigint) => atRate(depo
  */
 export const isRefundOnly = (batch: BatchInfo) => batch.state === BatchState.Finalized && batch.exchangeRate === 0n;
 
-/** A cancelled batch the vault never saw: its total was under the batcher's minimum (or nothing) */
+/** A cancelled batch the vault never saw: its total was under the batcher's minimum (or nothing), or it was cancelled before its request reached the vault */
 export const wasTooSmall = (batch: BatchInfo) => batch.state === BatchState.Canceled && !batch.requested;
 
 /** The share of a split batch the vault fulfilled, 9 decimals: what the refund did not take */

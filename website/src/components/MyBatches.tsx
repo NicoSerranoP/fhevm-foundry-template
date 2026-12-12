@@ -48,7 +48,7 @@ function statusText(row: Row, amount: bigint | undefined, now: number): { label:
   if (amount === 0n) return { label: "Refunded", tone: "tag-public" };
   if (wasTooSmall(batch)) {
     const min = batcher.minAssets !== undefined ? ` ${formatAmount(batcher.minAssets)} USDC` : "";
-    return { label: `Under the${min} minimum · refund ready`, tone: "tag-warn" };
+    return { label: `Never reached the vault (under${min} minimum, or cancelled) · refund ready`, tone: "tag-warn" };
   }
   return { label: "Cancelled · refund ready", tone: "tag-warn" };
 }
@@ -163,16 +163,16 @@ export function MyBatches({ deposit, redeem }: { deposit: BatcherState; redeem: 
   ).length;
 
   return (
-    <section className="card" aria-label="Your batches">
+    <section className="card" aria-label="Your batches" data-demo-anchor="my-batches">
       <div className="card-head">
         <div>
           <h3 className="card-title">Your batches</h3>
-          <p>Only you can decrypt these amounts. On chain they are ciphertexts.</p>
+          <p>Your amount is encrypted in the shared record. Only you can view it after setting up private balance access.</p>
         </div>
         {claimable > 0 && <span className="tag tag-ok">{claimable} to claim</span>}
       </div>
       {rows.length === 0 ? (
-        <div className="empty">Your deposits and redemptions will appear here once you join a batch.</div>
+        <div className="empty">Your deposits and withdrawals will appear here once you join a batch.</div>
       ) : (
         <div className="table-wrap">
           <table className="table">

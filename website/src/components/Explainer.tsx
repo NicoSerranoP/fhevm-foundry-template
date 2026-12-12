@@ -3,37 +3,32 @@ import { AddressLink, LockIcon } from "./ui";
 
 export function HowItWorks() {
   return (
-    <section className="card" aria-label="How it works">
+    <section className="card how-it-works" aria-label="How it works">
       <div className="card-head">
         <div>
           <h3 className="card-title">How the confidential vault works</h3>
           <p>
-            A Zama adapter sits between you and an unmodified Centrifuge RWA vault. To the vault it is a single
-            investor; inside, every position is encrypted with FHE.
+            Your USDC amount and private balance stay encrypted while the Centrifuge pool processes one combined
+            request for each batch. Batch membership, timing, and totals remain public.
           </p>
         </div>
       </div>
-      <div className="steps">
-        <div className="step">
-          <h4>Shield</h4>
-          <span>USDC becomes cUSDC, an ERC-7984 token whose balances are encrypted on chain.</span>
+      <div className="steps flow-steps">
+        <div className="step flow-step">
+          <h4>Move USDC into your private balance</h4>
+          <span>Your USDC balance becomes encrypted. The amount moved from your wallet is public.</span>
         </div>
-        <div className="step">
-          <h4>Join a batch</h4>
-          <span>
-            Your browser encrypts the amount and sends it to the batch. The batch total grows under encryption.
-          </span>
+        <div className="step flow-step">
+          <h4>Join a shared batch</h4>
+          <span>Your encrypted deposit or withdrawal joins other investors’ requests.</span>
         </div>
-        <div className="step">
-          <h4>The vault settles</h4>
-          <span>
-            Only the total is decrypted and requested from the ERC-7540 vault. The pool manager approves it
-            asynchronously.
-          </span>
+        <div className="step flow-step">
+          <h4>Centrifuge processes the total</h4>
+          <span>The batch total is revealed to the pool manager, who reviews and processes it.</span>
         </div>
-        <div className="step">
-          <h4>Claim</h4>
-          <span>Each participant claims their share at the batch's exchange rate, still encrypted.</span>
+        <div className="step flow-step">
+          <h4>Claim privately</h4>
+          <span>Claim cTSHARE or cUSDC. Your resulting balance stays encrypted.</span>
         </div>
       </div>
       <div className="split">
@@ -42,9 +37,9 @@ export function HowItWorks() {
             <LockIcon size={13} /> Encrypted
           </strong>
           <ul>
-            <li>How much each person deposits or redeems</li>
-            <li>Every cUSDC and cTSHARE balance</li>
-            <li>Each claim</li>
+            <li>Each person’s deposit or withdrawal amount</li>
+            <li>Each investor’s vault balance and pool shares</li>
+            <li>What each investor receives</li>
           </ul>
         </div>
         <div className="panel">
@@ -52,7 +47,7 @@ export function HowItWorks() {
           <ul>
             <li>Who joins a batch, and when</li>
             <li>Each batch's total and exchange rate</li>
-            <li>Shield and unshield amounts</li>
+            <li>Amounts moved between a public wallet and private balance</li>
           </ul>
         </div>
       </div>
@@ -69,7 +64,7 @@ export function SetupNotice() {
       </p>
       <pre className="panel mono small" style={{ margin: 0, overflowX: "auto" }}>
         {`script/sepolia/forge.sh script/sepolia/ConfidentialVault.s.sol:ConfidentialVault \\
-    --sig 'deploy(address,uint256,uint256)' <owner> <minBatchAge> <callbackDeadline>
+    --sig 'deploy(address)' <owner>   # MIN_BATCH_AGE, CALLBACK_DEADLINE from .env
 cd website && npm run sync && npm run dev`}
       </pre>
       <p className="hint" style={{ marginTop: 10 }}>
@@ -89,17 +84,13 @@ export function Footer() {
             <AddressLink label="cUSDC" address={confidentialVault.cUSDC} />
             <AddressLink label="cTSHARE" address={confidentialVault.cShare} />
             <AddressLink label="Deposit batcher" address={confidentialVault.depositBatcher} />
-            <AddressLink label="Redeem batcher" address={confidentialVault.redeemBatcher} />
+            <AddressLink label="Withdrawal batcher" address={confidentialVault.redeemBatcher} />
           </>
         )}
         <AddressLink label="Centrifuge vault" address={pool.vault} />
         <AddressLink label="USDC" address={pool.usdc} />
         <AddressLink label="Share token" address={pool.shareToken} />
       </div>
-      <p>
-        Sepolia testnet. Encryption and decryption by the Zama Protocol (FHEVM); the RWA vault is a replica of the
-        Centrifuge protocol, unmodified. Test tokens only.
-      </p>
     </footer>
   );
 }

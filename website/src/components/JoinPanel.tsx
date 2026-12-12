@@ -2,7 +2,7 @@ import { useConfidentialTransferAndCall, useShield } from "@zama-fhe/react-sdk";
 import { useState } from "react";
 import { useAccount } from "wagmi";
 
-import { mockUsdcAbi } from "../abi/generated";
+import { usdcAbi } from "../abi/generated";
 import { confidentialVault, pool, SYMBOLS, type SideConfig } from "../config/deployment";
 import { useAction } from "../hooks/useAction";
 import { useGate } from "../hooks/useGate";
@@ -12,6 +12,7 @@ import { useContractTx } from "../hooks/useContractTx";
 import { useNow } from "../hooks/useNow";
 import { useParticipants } from "../hooks/useParticipants";
 import type { usePool } from "../hooks/usePool";
+import { pokeKeeper } from "../keeper/browser";
 import { formatAmount, formatDuration, formatUsd, parseAmount, shareValue, toInputValue } from "../lib/format";
 import { ActionButton, ActionError, AmountInput, ClockIcon, Notice, UsersIcon } from "./ui";
 import { GateButton } from "./Wallet";
@@ -76,7 +77,7 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
           },
         });
       },
-      { success: `Shielded ${formatAmount(shortfall)} USDC`, successBody: "It is now encrypted cUSDC: deposit it next." },
+      { success: `Moved ${formatAmount(shortfall)} USDC into your private balance`, successBody: "It is encrypted and ready to deposit." },
     );
 
   const runJoin = () =>
@@ -94,18 +95,20 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
           },
         });
         setInput("");
+        // The keeper may be idling on a long backoff: have it look at the batch now
+        pokeKeeper();
         return result;
       },
       {
-        success: `${isDeposit ? "Deposit" : "Redemption"} joined batch #${batchId}`,
-        successBody: "Your amount stays encrypted. Only the batch total is revealed when the batch is dispatched.",
+        success: `${isDeposit ? "Deposit" : "Withdrawal"} joined batch #${batchId}`,
+        successBody: "Your amount stays encrypted. When the batch is sent to the pool, its combined total is revealed.",
       },
     );
 
   const runFaucet = () =>
     faucetAction.run(
       (ctx) =>
-        send(ctx, { address: pool.usdc, abi: mockUsdcAbi, functionName: "faucet", args: [address!, FAUCET_AMOUNT] }),
+        send(ctx, { address: pool.usdc, abi: usdcAbi, functionName: "mint", args: [address!, FAUCET_AMOUNT] }),
       { success: "Minted 1,000 test USDC" },
     );
 
@@ -128,7 +131,7 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
     // Never offer a shield or a join against a balance not decrypted yet
     primary = (
       <button className="btn btn-primary btn-block" disabled>
-        {balanceFailed ? "Your balance is not decrypted yet" : "Decrypting your balance…"}
+        {balanceFailed ? "Your private balance is not available yet" : "Loading your private balance…"}
       </button>
     );
   else if (tooMuch)
@@ -137,18 +140,18 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
         Not enough USDC · Mint 1,000 test USDC
       </ActionButton>
     ) : (
-      <button className="btn btn-primary btn-block" disabled>Not enough {SYMBOLS.cShare}</button>
+      <button className="btn btn-primary btn-block" disabled>Not enough pool shares</button>
     );
   else if (canShield)
     primary = (
       <ActionButton block action={shieldAction} onRun={runShield}>
-        Step 1 of 2 · Shield {formatAmount(shortfall)} USDC
+        Step 1 of 2 · Move {formatAmount(shortfall)} USDC into private balance
       </ActionButton>
     );
   else
     primary = (
       <ActionButton block action={joinAction} onRun={runJoin}>
-        {isDeposit ? "Deposit privately" : "Redeem privately"}
+        {isDeposit ? "Deposit privately" : "Withdraw privately"}
       </ActionButton>
     );
 
@@ -163,7 +166,7 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
               {closesIn === undefined
                 ? ""
                 : closesIn > 0
-                  ? `· gathers ${isDeposit ? "deposits" : "redemptions"} for ${formatDuration(closesIn)}`
+                  ? `· gathers ${isDeposit ? "deposits" : "withdrawals"} for ${formatDuration(closesIn)}`
                   : batcher.openEmpty
                     ? "· waiting for its first participant"
                     : "· ready to dispatch"}
@@ -179,7 +182,7 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
 
       <AmountInput
         id={`${cfg.side}-amount`}
-        label={isDeposit ? "Amount to deposit" : "Shares to redeem"}
+        label={isDeposit ? "Amount to deposit" : "Shares to withdraw"}
         unit={isDeposit ? "USDC" : SYMBOLS.cShare}
         value={input}
         onChange={(v) => {
@@ -193,8 +196,8 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
         available={
           gate === "ready" && confidential !== undefined
             ? isDeposit
-              ? `${formatAmount(confidential)} cUSDC + ${formatAmount(publicUsdc)} USDC`
-              : `${formatAmount(confidential)} available`
+            ? `${formatAmount(confidential)} private + ${formatAmount(publicUsdc)} in wallet`
+            : `${formatAmount(confidential)} shares available`
             : undefined
         }
       />
@@ -204,14 +207,14 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
           {shortfall > 0n && (
             <li>
               <span className="plan-index">1</span>
-              <span>Shield {formatAmount(shortfall)} USDC into cUSDC</span>
+              <span>Move {formatAmount(shortfall)} USDC into your private vault balance</span>
               <span className="tag tag-public">Public</span>
             </li>
           )}
           <li>
             <span className="plan-index">{shortfall > 0n ? 2 : 1}</span>
             <span>
-              Encrypt {formatAmount(amount)} {cfg.fromSymbol} and join batch #{batchId?.toString()}
+              Add {formatAmount(amount)} {isDeposit ? "USDC" : "shares"} to shared batch #{batchId?.toString()}
             </span>
             <span className="tag tag-private">Encrypted</span>
           </li>
@@ -248,8 +251,8 @@ export function JoinPanel({ cfg, batcher, balances, pool: poolState }: JoinPanel
       )}
       {shortfall > 0n && canShield && (
         <Notice kind="info">
-          Shielding is public. Shielding an amount and depositing it right away links the two: shielding ahead of
-          time, or a rounder amount, keeps your deposit harder to trace.
+          The amount you move from your public wallet is visible. Moving funds into the private balance before you
+          deposit can make the two transactions harder to link.
         </Notice>
       )}
 

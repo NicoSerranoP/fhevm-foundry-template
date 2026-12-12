@@ -1,7 +1,7 @@
 import { zeroAddress } from "viem";
 import { useAccount, useBalance, useReadContracts } from "wagmi";
 
-import { asyncVaultAbi, mockUsdcAbi } from "../abi/generated";
+import { asyncVaultAbi, usdcAbi } from "../abi/generated";
 import { pool } from "../config/deployment";
 
 /** The Centrifuge pool's public figures and the user's public wallet */
@@ -11,7 +11,8 @@ export function usePool() {
     contracts: [
       { address: pool.vault, abi: asyncVaultAbi, functionName: "pricePerShare" },
       { address: pool.vault, abi: asyncVaultAbi, functionName: "priceLastUpdated" },
-      { address: pool.usdc, abi: mockUsdcAbi, functionName: "balanceOf", args: [address ?? zeroAddress] },
+      { address: pool.usdc, abi: usdcAbi, functionName: "balanceOf", args: [pool.vault] },
+      { address: pool.usdc, abi: usdcAbi, functionName: "balanceOf", args: [address ?? zeroAddress] },
     ],
     query: { refetchInterval: 15_000 },
   });
@@ -21,7 +22,8 @@ export function usePool() {
     /** USDC (6 decimals) per whole share token */
     pricePerShare: reads.data?.[0]?.result,
     priceLastUpdated: reads.data?.[1]?.result,
-    usdcBalance: address ? reads.data?.[2]?.result : undefined,
+    usdcInPool: reads.data?.[2]?.result,
+    usdcBalance: address ? reads.data?.[3]?.result : undefined,
     ethBalance: eth.data?.value,
     isLoading: reads.isLoading,
   };

@@ -5,20 +5,17 @@ import type { ConfidentialBalances } from "../hooks/useBalances";
 import type { BatcherState } from "../hooks/useBatcher";
 import type { usePool } from "../hooks/usePool";
 import { JoinPanel } from "./JoinPanel";
-import { WalletPanel } from "./WalletPanel";
 
-type Tab = "deposit" | "redeem" | "wallet";
+type Tab = "deposit" | "redeem";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "deposit", label: "Deposit" },
-  { id: "redeem", label: "Redeem" },
-  { id: "wallet", label: "Shield" },
+  { id: "redeem", label: "Withdraw" },
 ];
 
 const SUBTITLES: Record<Tab, string> = {
   deposit: "Invest USDC in the Centrifuge pool without revealing your amount.",
-  redeem: "Redeem your pool shares for USDC, yield included, without revealing your amount.",
-  wallet: "Move USDC in and out of its confidential form, cUSDC.",
+  redeem: "Exchange your pool shares for USDC, including yield, without revealing your amount.",
 };
 
 export function ActionPanel({
@@ -36,7 +33,7 @@ export function ActionPanel({
 }) {
   const [tab, setTab] = useState<Tab>("deposit");
   return (
-    <section className="card sticky" aria-label="Invest">
+    <section className="card sticky" aria-label="Invest" data-demo-anchor="invest">
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
           <button
@@ -62,7 +59,6 @@ export function ActionPanel({
         {tab === "redeem" && (
           <JoinPanel key="redeem" cfg={sideConfig(vault, "redeem")} batcher={redeem} balances={balances} pool={pool} />
         )}
-        {tab === "wallet" && <WalletPanel vault={vault} balances={balances} pool={pool} />}
       </div>
     </section>
   );

@@ -1,25 +1,22 @@
-import { createConfig, fallback, http } from "wagmi";
+import { createConfig } from "wagmi";
 import { sepolia } from "wagmi/chains";
 import { injected } from "wagmi/connectors";
 
-/** Public Sepolia RPCs that serve eth_call and eth_getLogs without a key, tried in order */
-const PUBLIC_RPCS = [
-  "https://ethereum-sepolia-rpc.publicnode.com",
-  "https://sepolia.gateway.tenderly.co",
-  "https://1rpc.io/sepolia",
-];
+import { demoConnector } from "../demo/connector";
+import { appTransport } from "./rpc";
 
-/** A dedicated RPC (VITE_SEPOLIA_RPC_URL) goes first. It ships in the bundle: use a key restricted to the app's origin. */
-export const RPC_URL: string = import.meta.env.VITE_SEPOLIA_RPC_URL || PUBLIC_RPCS[0];
+// The RPC list lives in rpc.ts so the keeper's Web Worker can share it without loading wagmi
+export { RPC_URL } from "./rpc";
 
 export const chain = sepolia;
 
 export const wagmiConfig = createConfig({
   chains: [sepolia],
-  // EIP-6963 discovery adds one connector per installed wallet; `injected()` covers wallets that don't announce
-  connectors: [injected()],
+  // EIP-6963 discovery adds one connector per installed wallet; `injected()` covers wallets that don't announce.
+  // The demo walkthrough's throwaway account is a connector too (src/demo/), hidden from the wallet list.
+  connectors: [injected(), demoConnector()],
   transports: {
-    [sepolia.id]: fallback([...new Set([RPC_URL, ...PUBLIC_RPCS])].map((url) => http(url, { retryCount: 2 }))),
+    [sepolia.id]: appTransport(),
   },
   batch: { multicall: true },
 });

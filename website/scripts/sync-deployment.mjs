@@ -17,7 +17,10 @@ const SEPOLIA = 11155111;
 
 const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
 
-const centrifugeDir = readdirSync(join(root, "dependencies"))
+// The Centrifuge checkout the contracts build against, as remappings.txt names it: an older checkout soldeer left in
+// dependencies/ may hold an older record of the same deployment
+const remapped = readFileSync(join(root, "remappings.txt"), "utf8").match(/^centrifuge-protocol\/=dependencies\/([^/\s]+)\//m)?.[1];
+const centrifugeDir = (remapped ? [remapped] : readdirSync(join(root, "dependencies")))
   .filter((d) => d.startsWith("centrifuge-protocol-"))
   .map((d) => join(root, "dependencies", d, "deployments", `sepolia-${id}`))
   .find((d) => existsSync(d));

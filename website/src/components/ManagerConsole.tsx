@@ -86,7 +86,7 @@ export function ManagerConsole({ vault }: { vault: ConfidentialVault }) {
         </div>
 
         <div className="stack-sm">
-          <strong className="small">Redemptions</strong>
+          <strong className="small">Withdrawals</strong>
           <p className="hint">
             Pending approval:{" "}
             {queues.pendingRedeem !== undefined ? `${formatAmount(queues.pendingRedeem, SHARE_DECIMALS)} TSHARE` : "…"}
@@ -103,9 +103,9 @@ export function ManagerConsole({ vault }: { vault: ConfidentialVault }) {
             small
             action={approveRedeem}
             disabled={!shareAmount}
-            onRun={() => approveRedeem.run((ctx) => manager.approveRedeems(ctx, shareAmount!), { success: "Redemptions approved" })}
+            onRun={() => approveRedeem.run((ctx) => manager.approveRedeems(ctx, shareAmount!), { success: "Withdrawals approved" })}
           >
-            1 · Approve redemptions
+            1 · Approve withdrawals
           </ActionButton>
           <ActionError action={approveRedeem} />
           <ActionButton small variant="secondary" action={revoke} onRun={() => revoke.run((ctx) => manager.revokeShares(ctx), { success: "Shares revoked" })}>
@@ -116,7 +116,7 @@ export function ManagerConsole({ vault }: { vault: ConfidentialVault }) {
             small
             variant="secondary"
             action={notifyRedeem}
-            onRun={() => notifyRedeem.run((ctx) => redeemNotify.notify(ctx), { success: "Redeem batcher notified" })}
+            onRun={() => notifyRedeem.run((ctx) => redeemNotify.notify(ctx), { success: "Withdrawal batch notified" })}
           >
             3 · Deliver to the batcher
           </ActionButton>

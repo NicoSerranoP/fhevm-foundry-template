@@ -8,21 +8,41 @@ import { useGate } from "../hooks/useGate";
 import type { BatcherState } from "../hooks/useBatcher";
 import { useNow } from "../hooks/useNow";
 import { useParticipants } from "../hooks/useParticipants";
+import { useKeeperStatus, type KeeperAction, type KeeperStep } from "../keeper/browser";
 import { BatchState, fillRate, isRefundOnly, stageOf, wasTooSmall, type BatchInfo, type Stage } from "../lib/batch";
-import { formatAmount, formatDuration, formatPercent, formatRate, formatTime } from "../lib/format";
+import { explorerTx, formatAmount, formatDuration, formatPercent, formatRate, formatTime } from "../lib/format";
 import { ActionButton, ActionError, CheckIcon, ClockIcon, Spinner, UsersIcon } from "./ui";
 
 type StepStatus = "done" | "active" | "pending";
 
-function Step({ status, title, children }: { status: StepStatus; title: string; children?: ReactNode }) {
+/**
+ * One step of the batch's timeline. Its body (explanation and button) shows only while the step is the active
+ * one; a done step shows a one-line summary instead, so no button stays live on a step that already happened.
+ */
+function Step({ status, title, summary, children }: { status: StepStatus; title: string; summary?: ReactNode; children?: ReactNode }) {
   return (
     <li className={status}>
       <span className="tl-dot">{status === "done" ? <CheckIcon /> : status === "active" ? <Spinner /> : null}</span>
       <div>
         <div className="tl-title">{title}</div>
-        {children && status !== "pending" && <div className="tl-body">{children}</div>}
+        {status === "active" && children && <div className="tl-body">{children}</div>}
+        {status === "done" && summary && <div className="tl-body faint">{summary}</div>}
       </div>
     </li>
+  );
+}
+
+/** Shown instead of a step's button while the keeper is taking that very step, so visitors don't race it */
+function KeeperBusy({ action }: { action: KeeperAction }) {
+  return (
+    <span className="row small muted" style={{ gap: 6 }}>
+      <Spinner /> Keeper is on it ({action.phase})…
+      {action.txHash && (
+        <a href={explorerTx(action.txHash)} target="_blank" rel="noreferrer">
+          tx ↗
+        </a>
+      )}
+    </span>
   );
 }
 
@@ -125,6 +145,12 @@ export function BatchCard({ batcher }: { batcher: BatcherState }) {
   const openedAt = readyAt !== undefined && minBatchAge !== undefined ? readyAt - Number(minBatchAge) : undefined;
   const participants = useParticipants(cfg.batcher, open?.id, openedAt);
   const canAct = gate === "ready" || gate === "key";
+  const keeper = useKeeperStatus();
+  /** The keeper's action, when it is taking `step` for `batchId` right now */
+  const keeperDoing = (step: KeeperStep, batchId: bigint | undefined) => {
+    const a = keeper.action;
+    return a && a.side === cfg.side && a.step === step && a.batchId === batchId ? a : undefined;
+  };
 
   const openStage = open ? stageOf(open, { now, readyAt, openEmpty, inFlight }) : undefined;
   const flightStage = inFlight ? stageOf(inFlight, { now, vault: position }) : undefined;
@@ -137,7 +163,7 @@ export function BatchCard({ batcher }: { batcher: BatcherState }) {
   const requestUnit = isDeposit ? { decimals: TOKEN_DECIMALS, symbol: "USDC" } : { decimals: SHARE_DECIMALS, symbol: "TSHARE" };
 
   return (
-    <article className="card" aria-label={`${cfg.title} batches`}>
+    <article className="card" aria-label={`${cfg.title} batches`} data-demo-anchor={`${cfg.side}-batch`}>
       <div className="card-head">
         <div>
           <h3 className="card-title">{cfg.title} batches</h3>
@@ -168,20 +194,24 @@ export function BatchCard({ batcher }: { batcher: BatcherState }) {
             {openStage?.kind === "blocked" && `Waits for batch #${openStage.by} to settle`}
             {!openStage && "Loading…"}
           </span>
-          {openStage?.kind === "dispatchable" && canAct && (
-            <ActionButton
-              small
-              action={dispatchAction}
-              onRun={() =>
-                dispatchAction.run((ctx) => actions.dispatch(ctx), {
-                  success: `Batch #${open!.id} dispatched`,
-                  successBody: "The Zama network is decrypting its total. Send it to the vault next.",
-                })
-              }
-            >
-              Dispatch
-            </ActionButton>
-          )}
+          {canAct &&
+            (openStage?.kind === "dispatchable" || dispatchAction.pending) &&
+            (!dispatchAction.pending && keeperDoing("dispatch", open?.id) ? (
+              <KeeperBusy action={keeperDoing("dispatch", open?.id)!} />
+            ) : (
+              <ActionButton
+                small
+                action={dispatchAction}
+                onRun={() =>
+                  dispatchAction.run((ctx) => actions.dispatch(ctx), {
+                    success: `Batch #${open!.id} dispatched`,
+                    successBody: "The combined total is being revealed. It can then be sent to the Centrifuge pool.",
+                  })
+                }
+              >
+                Send batch for processing
+              </ActionButton>
+            ))}
         </div>
         <ActionError action={dispatchAction} />
       </div>
@@ -195,29 +225,41 @@ export function BatchCard({ batcher }: { batcher: BatcherState }) {
             <span className="tag tag-accent">In progress</span>
           </div>
           <ol className="timeline">
-            <Step status="done" title="Dispatched: total unwrapped for decryption" />
-            <Step status={status(flightStage, "decrypting")} title={`Total requested from the Centrifuge vault`}>
+            <Step status="done" title="Batch sent: revealing its combined total" />
+            <Step
+              status={status(flightStage, "decrypting")}
+              title={`Total requested from the Centrifuge vault`}
+              summary="The Zama network decrypted the total; it was requested from the vault."
+            >
               <span>The Zama network decrypts the batch total (never the individual amounts).</span>
-              {canAct && (
+              {canAct && (flightStage.kind === "decrypting" || requestAction.pending) && (
                 <div>
-                  <ActionButton
-                    small
-                    action={requestAction}
-                    onRun={() =>
-                      requestAction.run((ctx) => actions.callback(ctx, inFlight), {
-                        success: (total) => `Requested ${formatAmount(total)} ${cfg.fromSymbol} from the vault`,
-                      })
-                    }
-                  >
-                    Send request to vault
-                  </ActionButton>
+                  {!requestAction.pending && keeperDoing("request", inFlight.id) ? (
+                    <KeeperBusy action={keeperDoing("request", inFlight.id)!} />
+                  ) : (
+                    <ActionButton
+                      small
+                      action={requestAction}
+                      onRun={() =>
+                        requestAction.run((ctx) => actions.callback(ctx, inFlight), {
+                          success: (total) => `Requested ${formatAmount(total)} ${cfg.fromSymbol} from the vault`,
+                        })
+                      }
+                    >
+                      Reveal total & send to pool
+                    </ActionButton>
+                  )}
                 </div>
               )}
               <ActionError action={requestAction} />
             </Step>
-            <Step status={status(flightStage, "awaitingManager")} title="Pool manager approval">
+            <Step
+              status={status(flightStage, "awaitingManager")}
+              title="Pool manager approval"
+              summary={`The pool manager approved and ${isDeposit ? "issued the shares" : "revoked the shares"}.`}
+            >
               <span>
-                ERC-7540 is asynchronous: the pool manager approves the request after its off-chain checks.
+                The pool manager reviews the request and processes it separately. This can take some time.
                 {flightStage.kind === "awaitingManager" && flightStage.partial && " Partly fulfilled so far."}
               </span>
               {position && (
@@ -229,37 +271,52 @@ export function BatchCard({ batcher }: { batcher: BatcherState }) {
                 </dl>
               )}
             </Step>
-            <Step status={status(flightStage, "awaitingNotify")} title="Fulfilment delivered to the vault">
-              <span>The pool approved and {isDeposit ? "issued the shares" : "revoked the shares"}. Anyone can deliver it.</span>
-              {canAct && (
+            <Step
+              status={status(flightStage, "awaitingNotify")}
+              title="Fulfilment delivered to the vault"
+              summary="Delivered: the vault holds the batch's output."
+            >
+              <span>The pool approved and {isDeposit ? "issued the shares" : "revoked the shares"}. Anyone can record the result here.</span>
+              {canAct && (flightStage.kind === "awaitingNotify" || notifyAction.pending) && (
                 <div>
-                  <ActionButton
-                    small
-                    action={notifyAction}
-                    onRun={() => notifyAction.run((ctx) => actions.notify(ctx), { success: "Fulfilment delivered" })}
-                  >
-                    Deliver to vault
-                  </ActionButton>
+                  {!notifyAction.pending && keeperDoing("notify", inFlight.id) ? (
+                    <KeeperBusy action={keeperDoing("notify", inFlight.id)!} />
+                  ) : (
+                    <ActionButton
+                      small
+                      action={notifyAction}
+                      onRun={() => notifyAction.run((ctx) => actions.notify(ctx), { success: "Fulfilment delivered" })}
+                    >
+                      Record pool result
+                    </ActionButton>
+                  )}
                 </div>
               )}
               <ActionError action={notifyAction} />
             </Step>
             <Step status={status(flightStage, "settleable")} title="Settle: claims open">
               <span>{settleText(flightStage, isDeposit, cfg.fromSymbol)}</span>
-              {canAct && (
-                <div>
-                  <ActionButton
-                    small
-                    action={settleAction}
-                    onRun={() =>
-                      settleAction.run((ctx) => actions.callback(ctx, inFlight), {
-                        success: `Batch #${inFlight.id} settled`,
-                        successBody: "Participants can claim now.",
-                      })
-                    }
-                  >
-                    Settle batch
-                  </ActionButton>
+              {canAct && (flightStage.kind === "settleable" || settleAction.pending) && (
+                <div className="stack-sm">
+                  {!settleAction.pending && keeperDoing("settle", inFlight.id) ? (
+                    <KeeperBusy action={keeperDoing("settle", inFlight.id)!} />
+                  ) : (
+                    <ActionButton
+                      small
+                      action={settleAction}
+                      onRun={() =>
+                        settleAction.run((ctx) => actions.callback(ctx, inFlight), {
+                          success: `Batch #${inFlight.id} settled`,
+                          successBody: "Participants can claim now.",
+                        })
+                      }
+                    >
+                      Complete batch & open claims
+                    </ActionButton>
+                  )}
+                  <span className="hint">
+                    The final step makes your individual claims available.
+                  </span>
                 </div>
               )}
               <ActionError action={settleAction} />
@@ -274,7 +331,7 @@ export function BatchCard({ batcher }: { batcher: BatcherState }) {
             {isRefundOnly(lastSettled) ? (
               <span className="muted">settled refund-only · the vault filled too little to distribute</span>
             ) : wasTooSmall(lastSettled) ? (
-              <span className="muted">cancelled · under the {minimum} minimum, refunds open</span>
+              <span className="muted">cancelled before the vault · under the {minimum} minimum or cancelled, refunds open</span>
             ) : lastSettled.state === BatchState.Finalized && lastSettled.refundRate > 0n ? (
               <span className="muted">
                 settled · {formatPercent(fillRate(lastSettled.refundRate))} filled,{" "}

@@ -8,9 +8,12 @@ import { usePrivacyKey } from "../hooks/usePrivacyKey";
 import { explorerAddress, shortAddress } from "../lib/format";
 import { ActionButton, ActionError, Avatar, Button, KeyIcon } from "./ui";
 
-/** Installed wallets: the ones announcing themselves (EIP-6963), or the generic injected one if none does */
+/**
+ * Installed wallets: the ones announcing themselves (EIP-6963), or the generic injected one if none does. The demo
+ * walkthrough's connector (src/demo/) is not a wallet the visitor picks.
+ */
 function useWallets(): readonly Connector[] {
-  const connectors = useConnectors();
+  const connectors = useConnectors().filter((c) => c.type !== "demo");
   const announced = connectors.filter((c) => c.id !== "injected");
   return announced.length ? announced : connectors;
 }
@@ -154,8 +157,8 @@ export function PrivacyKeyChip() {
   if (!isConnected || chainId !== chain.id || !key.contracts.length) return null;
   if (key.ready)
     return (
-      <span className="chip chip-static chip-ok" title="Your FHE decryption key is active for this vault">
-        <KeyIcon /> Privacy key active
+      <span className="chip chip-static chip-ok" title="You can view your encrypted balances">
+        <KeyIcon /> Private balance access ready
       </span>
     );
   return (
@@ -165,7 +168,7 @@ export function PrivacyKeyChip() {
       onClick={() => action.run(async () => key.grant(), { success: "Privacy key generated" })}
     >
       {action.pending ? <span className="spinner" /> : <KeyIcon />}
-      {action.pending ? "Sign in your wallet…" : "Generate privacy key"}
+      {action.pending ? "Sign in your wallet…" : "Set up private balance access"}
     </button>
   );
 }
@@ -184,11 +187,11 @@ export function GateButton({ step }: { step: Exclude<GateStep, "ready"> }) {
         disabled={key.checking}
         onRun={() => action.run(async () => key.grant(), { success: "Privacy key generated" })}
       >
-        <KeyIcon size={16} /> Generate privacy key
+        <KeyIcon size={16} /> Set up private balance access
       </ActionButton>
       <p className="hint">
-        One signature, no gas. It generates your FHE key pair, so the Zama network can re-encrypt your balances
-        and deposits for you alone.
+        Sign once at no cost. This lets you view your encrypted balances; the Zama network can decrypt them for you
+        alone.
       </p>
       <ActionError action={action} />
     </div>

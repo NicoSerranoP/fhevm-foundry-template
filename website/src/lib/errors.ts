@@ -31,7 +31,8 @@ const REVERTS: Record<string, (args: readonly unknown[]) => string> = {
   EmptyBatch: ([id]) => `Nobody has joined batch #${id} yet, so there is nothing to dispatch.`,
   RequestNotSettled: ([id]) =>
     `The pool manager has not fulfilled batch #${id}'s request yet. Settling becomes possible once they do.`,
-  NotRequested: ([id]) => `Batch #${id} has not been sent to the vault yet.`,
+  InvalidMinBatchAge: () => "The batch window must be above zero.",
+  InvalidMinAssets: () => "The minimum batch value must be above zero.",
   CancelTooEarly: ([id, at]) =>
     `The pool manager still has until ${formatTime(Number(at))} to settle batch #${id}; anyone may cancel its request after that.`,
   // BatcherConfidential
@@ -42,6 +43,7 @@ const REVERTS: Record<string, (args: readonly unknown[]) => string> = {
   InvalidExchangeRate: ([id]) => `Batch #${id} would settle at a zero exchange rate.`,
   OwnableUnauthorizedAccount: () => "Only the vault's owner can do this.",
   // ERC-7984 wrapper
+  TransferRestricted: () => "The pool's transfer rules block this: one of the two accounts is frozen or not a member.",
   InvalidUnwrapRequest: () => "That unshield was already completed.",
   ERC7984UnauthorizedSpender: () => "This wallet is not allowed to move those tokens.",
   ERC7984TotalSupplyOverflow: () => "The confidential token cannot hold that much.",
