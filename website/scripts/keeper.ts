@@ -8,7 +8,7 @@
 //   npm run keeper -- --side deposit   one batcher only (deposit or redeem)
 //   npm run keeper -- --no-manage      skip the pool manager's steps
 //
-// Environment (or website/.env.local, of which only these keys are read):
+// Environment (or website/.env, of which only these keys are read):
 //   KEEPER_PRIVATE_KEY      the key that signs (falls back to VITE_KEEPER_PRIVATE_KEY)
 //   SEPOLIA_RPC_URL         one RPC or a comma-separated list (falls back to VITE_SEPOLIA_RPC_URL, then public RPCs)
 //   VITE_DEPOSIT_BATCHER_ADDRESS, VITE_REDEEM_BATCHER_ADDRESS   override src/config/deployment.json, as in the app
@@ -51,10 +51,10 @@ const { values: flags } = parseArgs({
   },
 });
 
-/** process.env, completed from website/.env.local with the keeper's keys only (the file holds other keys too) */
+/** process.env, completed from website/.env with the keeper's keys only (the file holds other keys too) */
 function env(): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = {};
-  const file = join(website, ".env.local");
+  const file = join(website, ".env");
   const local = existsSync(file) ? parseEnv(readFileSync(file, "utf8")) : {};
   for (const key of ENV_KEYS) out[key] = process.env[key] || local[key] || undefined;
   return out;
@@ -63,7 +63,7 @@ function env(): Record<string, string | undefined> {
 const vars = env();
 const privateKey = (vars.KEEPER_PRIVATE_KEY ?? vars.VITE_KEEPER_PRIVATE_KEY)?.trim();
 if (!privateKey || !isHex(privateKey) || privateKey.length !== 66) {
-  console.error("Set KEEPER_PRIVATE_KEY (or VITE_KEEPER_PRIVATE_KEY in website/.env.local) to a 32-byte hex key.");
+  console.error("Set KEEPER_PRIVATE_KEY (or VITE_KEEPER_PRIVATE_KEY in website/.env) to a 32-byte hex key.");
   process.exit(1);
 }
 const rpcUrls = [

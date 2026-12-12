@@ -21,7 +21,7 @@ npm run dev      # http://localhost:5173
 `deployments/sepolia-<id>/confidential-vault.json`, which `ConfidentialVault.s.sol`'s `deploy` writes.
 `DEPLOYMENT_ID` picks the deployment, as for the scripts (default `nico2`). Without a vault record the app shows
 the live pool and how to deploy. To point the app at another deployment without syncing, set the `VITE_*`
-addresses in `.env.local` (see `.env.example`).
+addresses in `.env` (see `.env.example`).
 
 | Script | |
 | --- | --- |
@@ -98,7 +98,7 @@ It never claims, quits, cancels or moves the share price. Issuance and revocatio
 price. The manager steps run only when the key manages the pool (`hubRegistry.manager(poolId, keeper)`) and one of
 the batchers has a request waiting for them.
 
-**Turning it on.** Set `VITE_KEEPER_PRIVATE_KEY` in `.env.local` (see `.env.example`), fund the address with a little
+**Turning it on.** Set `VITE_KEEPER_PRIVATE_KEY` in `.env` (see `.env.example`), fund the address with a little
 Sepolia ETH, and make it a manager of the pool (`hub.updateHubManager`) for the manager steps. Without the variable
 the keeper stays off. `?keeper=0` (or `off`, `false`) in the page's address turns it off for that page load, e.g.
 while developing. **The key ships in the bundle**, like every `VITE_` value: anyone can read it and spend its gas,
@@ -124,7 +124,7 @@ npm run keeper -- --side deposit     # one batcher; --no-manage skips the manage
 
 It reads `KEEPER_PRIVATE_KEY` (or `VITE_KEEPER_PRIVATE_KEY`), `SEPOLIA_RPC_URL` (one URL or a comma-separated list,
 or `VITE_SEPOLIA_RPC_URL`; the public RPCs follow) and the `VITE_*_BATCHER_ADDRESS` overrides from the environment,
-or from `.env.local`, of which it reads only these keys. Addresses come from `src/config/deployment.json`.
+or from `.env`, of which it reads only these keys. Addresses come from `src/config/deployment.json`.
 
 **Many keepers, one key.** Every open page runs the same key, so the keeper assumes it is never alone:
 
@@ -202,7 +202,7 @@ link to the part of the page it changes.
   ETH, forgets the account's privacy key and the session. A deposit already at the vault cannot be taken back: it
   stays claimable by the forgotten account.
 
-**Configuration.** `VITE_DEMO_PRIVATE_KEY` in `.env.local` (see `.env.example`) is the demo faucet. Fund it with a
+**Configuration.** `VITE_DEMO_PRIVATE_KEY` in `.env` (see `.env.example`) is the demo faucet. Fund it with a
 little Sepolia ETH: each run takes `max(0.0005 ETH, 25M gas × 2 × maxFeePerGas)` (capped at 0.005 ETH) and returns
 the rest. Without it the button is hidden. The demo needs the keeper (`VITE_KEEPER_PRIVATE_KEY`, a pool manager)
 for the manager's steps. **Both keys ship in the bundle**: anyone can drain the faucet, so keep only test ETH on it.

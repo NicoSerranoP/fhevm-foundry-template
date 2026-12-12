@@ -65,6 +65,6 @@ console.log(`Wrote ${target}`);
 if (!vault) {
   console.warn(
     `No deployments/sepolia-${id}/confidential-vault.json yet: deploy the vault (script/sepolia/README.md), ` +
-      "or set the VITE_* addresses in website/.env.local",
+      "or set the VITE_* addresses in website/.env",
   );
 }

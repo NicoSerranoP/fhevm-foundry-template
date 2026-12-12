@@ -68,7 +68,7 @@ cd website && npm run sync && npm run dev`}
       </pre>
       <p className="hint" style={{ marginTop: 10 }}>
         Or set VITE_CUSDC_ADDRESS, VITE_CSHARE_ADDRESS, VITE_DEPOSIT_BATCHER_ADDRESS and VITE_REDEEM_BATCHER_ADDRESS
-        in website/.env.local.
+        in website/.env.
       </p>
     </section>
   );

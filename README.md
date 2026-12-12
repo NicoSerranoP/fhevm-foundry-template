@@ -105,7 +105,7 @@ investor. The Centrifuge protocol is a dependency, the `main` branch of a
      cast send <demoAddress> --value 0.05ether --private-key "$DEPLOYER_PRIVATE_KEY" --rpc-url "$RPC_URL" )
    ```
 
-   Then put them in `website/.env.local` (gitignored; see `website/.env.example`):
+   Then put them in `website/.env` (gitignored; see `website/.env.example`):
 
    ```bash
    VITE_KEEPER_PRIVATE_KEY=0x...
