@@ -155,20 +155,17 @@ function Intro({ demo }: { demo: DemoApi }) {
   return (
     <div className="demo-intro stack-sm">
       <p>
-        Watch the whole pipeline run on Sepolia, about 7 to 10 minutes, with no wallet of your own. Your browser
-        creates a throwaway account and:
+        A live deposit and withdrawal on Sepolia, about 7 to 10 minutes, with a test wallet for you:
       </p>
       <ol className="demo-intro-list">
-        <li>moves {formatAmount(DEMO_AMOUNT)} test USDC into confidential cUSDC;</li>
-        <li>deposits it into the Centrifuge pool with an <strong>encrypted amount</strong>;</li>
-        <li>follows the batch through the Zama network, the keeper and the pool manager;</li>
-        <li>claims the encrypted pool shares and withdraws USDC the same way;</li>
-        <li>unshields the USDC and returns the unused test ETH.</li>
+        <li>moves {formatAmount(DEMO_AMOUNT)} test USDC into a private balance;</li>
+        <li>deposits it into the Centrifuge pool with a <strong>hidden amount</strong>;</li>
+        <li>follows the batch until the pool manager approves it;</li>
+        <li>claims the pool shares, then withdraws the same way;</li>
+        <li>turns it back into USDC.</li>
       </ol>
       <p className="hint">
-        It costs you nothing: the demo faucet pays the gas
-        {demo.quote ? ` (about ${(Number(demo.quote.amount) / 1e18).toFixed(4)} test ETH, mostly returned at the end)` : ""}. You
-        can keep using the page meanwhile, and a reload picks the run back up.
+        Free: a demo faucet pays the fees. You can keep using the page, and a reload resumes the run.
       </p>
       {keeperOff && (
         <div className="notice notice-warn small">
@@ -302,11 +299,13 @@ export function DemoPanel() {
               <span className="muted">{session.status !== "done" && `${formatDuration(elapsed)} elapsed`}</span>
             </div>
             <div className="small muted">
-              Demo account{" "}
-              <a href={explorerAddress(session.address)} target="_blank" rel="noreferrer" className="mono">
-                {shortAddress(session.address)} ↗
-              </a>
-              {snap.ethBalance !== undefined && ` · ${(Number(snap.ethBalance) / 1e18).toFixed(5)} ETH`}
+              <div>
+                Demo account{" "}
+                <a href={explorerAddress(session.address)} target="_blank" rel="noreferrer" className="mono">
+                  {shortAddress(session.address)} ↗
+                </a>
+              </div>
+              {snap.ethBalance !== undefined && `${(Number(snap.ethBalance) / 1e18).toFixed(5)} ETH`}
               {snap.cUSDC !== undefined && ` · ${formatAmount(snap.cUSDC)} ${SYMBOLS.cUSDC}`}
               {snap.cShare !== undefined && ` · ${formatAmount(snap.cShare)} ${SYMBOLS.cShare}`}
             </div>
@@ -324,8 +323,7 @@ export function DemoPanel() {
             {session.status === "paused" && !session.error && <div className="notice small">Paused. Nothing is sent until you resume.</div>}
             {session.status === "done" && (
               <div className="notice notice-success small">
-                Every individual amount stayed encrypted from end to end. Only the batch totals and exchange rates
-                were ever public.
+                Individual amounts stayed encrypted from end to end. Batch totals and exchange rates are public.
               </div>
             )}
             <div className="row-between">

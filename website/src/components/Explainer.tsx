@@ -8,27 +8,26 @@ export function HowItWorks() {
         <div>
           <h3 className="card-title">How the confidential vault works</h3>
           <p>
-            Your USDC amount and private balance stay encrypted while the Centrifuge pool processes one combined
-            request for each batch. Batch membership, timing, and totals remain public.
+            Your amount stays hidden. The Centrifuge pool only sees one combined request per batch.
           </p>
         </div>
       </div>
       <div className="steps flow-steps">
         <div className="step flow-step">
-          <h4>Move USDC into your private balance</h4>
-          <span>Your USDC balance becomes encrypted. The amount moved from your wallet is public.</span>
+          <h4>Go private</h4>
+          <span>Move USDC into a hidden balance.</span>
         </div>
         <div className="step flow-step">
-          <h4>Join a shared batch</h4>
-          <span>Your encrypted deposit or withdrawal joins other investors’ requests.</span>
+          <h4>Join a batch</h4>
+          <span>Your hidden amount pools with other investors’.</span>
         </div>
         <div className="step flow-step">
-          <h4>Centrifuge processes the total</h4>
-          <span>The batch total is revealed to the pool manager, who reviews and processes it.</span>
+          <h4>The pool approves the total</h4>
+          <span>Only the batch total is shown to the pool manager.</span>
         </div>
         <div className="step flow-step">
-          <h4>Claim privately</h4>
-          <span>Claim cTSHARE or cUSDC. Your resulting balance stays encrypted.</span>
+          <h4>Claim</h4>
+          <span>Receive your shares or USDC, still hidden.</span>
         </div>
       </div>
       <div className="split">
@@ -37,17 +36,17 @@ export function HowItWorks() {
             <LockIcon size={13} /> Encrypted
           </strong>
           <ul>
-            <li>Each person’s deposit or withdrawal amount</li>
-            <li>Each investor’s vault balance and pool shares</li>
+            <li>Each investor’s amount</li>
+            <li>Balances and shares</li>
             <li>What each investor receives</li>
           </ul>
         </div>
         <div className="panel">
           <strong className="small">Public</strong>
           <ul>
-            <li>Who joins a batch, and when</li>
-            <li>Each batch's total and exchange rate</li>
-            <li>Amounts moved between a public wallet and private balance</li>
+            <li>Who joins, and when</li>
+            <li>Each batch’s total and rate</li>
+            <li>Amounts moved in or out of the private balance</li>
           </ul>
         </div>
       </div>
