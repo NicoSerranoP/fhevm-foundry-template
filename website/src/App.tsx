@@ -17,15 +17,17 @@ import { DemoPanel } from "./demo/DemoPanel";
 import { useKeeper } from "./keeper/browser";
 
 function Header() {
+  const baseUrl = import.meta.env.BASE_URL;
+
   return (
     <header className="header">
       <div className="header-inner">
         <div className="brand">
           <span className="brand-logos">
-            <img className="brand-centrifuge" src="/centrifuge.png" alt="Centrifuge" />
+            <img className="brand-centrifuge" src={`${baseUrl}centrifuge.png`} alt="Centrifuge" />
             <span className="brand-powered">
               <span>Powered by</span>
-              <img className="brand-zama" src="/zama.svg" alt="Zama" />
+              <img className="brand-zama" src={`${baseUrl}zama.svg`} alt="Zama" />
             </span>
           </span>
           <div>
