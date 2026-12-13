@@ -4,7 +4,7 @@ import { useAccount } from "wagmi";
 import { SYMBOLS } from "../config/deployment";
 import type { ConfidentialBalances } from "../hooks/useBalances";
 import type { usePool } from "../hooks/usePool";
-import { formatAmount, formatTime, formatUsd, shareValue } from "../lib/format";
+import { formatAmount, formatUsd, shareValue } from "../lib/format";
 import { EncryptedValue } from "./EncryptedValue";
 import { LockIcon } from "./ui";
 
@@ -60,19 +60,6 @@ export function Portfolio({ balances, pool }: { balances: ConfidentialBalances; 
 export function PoolOverview({ pool }: { pool: ReturnType<typeof usePool> }) {
   return (
     <div className="pool-overview" aria-label="Centrifuge pool overview">
-      <div className="stat">
-        <span className="stat-label">Pool share price</span>
-        <span className="stat-value">
-          {pool.pricePerShare !== undefined ? (
-            <span className="num">
-              {formatUsd(pool.pricePerShare)} <span className="muted">/ {SYMBOLS.share}</span>
-            </span>
-          ) : "—"}
-        </span>
-        <span className="stat-sub">
-          {pool.priceLastUpdated ? `Updated ${formatTime(Number(pool.priceLastUpdated))}` : "Centrifuge pool"}
-        </span>
-      </div>
       <div className="stat">
         <span className="stat-label">Liquidity · USDC in pool</span>
         <span className="stat-value">

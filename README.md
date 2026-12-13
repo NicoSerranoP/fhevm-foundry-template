@@ -126,9 +126,9 @@ The addresses below belong to the existing Centrifuge fork deployment `nico2` on
 
 | Contract | Address |
 |---|---|
-| `DepositVaultBatcher.sol` | `0x1Da1627750984dfb37A331678491B258fA0DD1a7` |
-| `RedeemVaultBatcher.sol` | `0x06E3732B86122F15117018FA6A218a435Ba42365` |
-| Confidential share wrapper (cShare) | `0x59eA79F3dc12dE72956f63E53075130B27fE6e82` |
+| `DepositVaultBatcher.sol` | `0xd72EA7dEFDfC48D4158385D28BfA966f5334e7dd` |
+| `RedeemVaultBatcher.sol` | `0x75D23291Bc5b61e1fa534858265EebE8CAEf8E98` |
+| Confidential share wrapper (cShare) | `0x2ae38d3086556C7768A454532DBa7Bb23E94B1aA` |
 
 ## Future Work
 
