@@ -165,7 +165,7 @@ builds it from the Zama SDK with the relayer transport you pass. In the app, `sr
 
 ## Demo walkthrough
 
-**Run the live demo**, under the hero, plays the whole pipeline on Sepolia in about 7 to 10 minutes, for a visitor with
+**Run the live demo**, under the hero, plays the whole pipeline on Sepolia in about 4 to 7 minutes, for a visitor with
 no wallet. A panel docked on the right narrates each step: who takes it (you, the keeper, the pool manager, the Zama
 network), what anyone can read on chain and what stays encrypted, and the transactions behind it, with a "Show me"
 link to the part of the page it changes.

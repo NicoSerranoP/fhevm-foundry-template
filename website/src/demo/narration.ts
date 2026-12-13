@@ -91,7 +91,7 @@ function sideCopy(side: Side): Record<string, StepCopy> {
       title: "The batch waits for others to join",
       actor: "chain",
       privacy: "encrypted",
-      body: "A batch stays open for 2 minutes here, so several investors can pool together.",
+      body: "A batch stays open for 30 seconds here, so several investors can pool together.",
       sees: { public: "Who joined, and when.", hidden: "Each amount." },
       anchor: batchAnchor,
     },

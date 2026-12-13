@@ -155,7 +155,7 @@ function Intro({ demo }: { demo: DemoApi }) {
   return (
     <div className="demo-intro stack-sm">
       <p>
-        A live deposit and withdrawal on Sepolia, about 7 to 10 minutes, with a test wallet for you:
+        A live deposit and withdrawal on Sepolia, about 4 to 7 minutes, with a test wallet for you:
       </p>
       <ol className="demo-intro-list">
         <li>moves {formatAmount(DEMO_AMOUNT)} test USDC into a private balance;</li>
