@@ -22,7 +22,9 @@ I used multiple AI agents (Claude Code, Codex and Github Copilot) in my daily de
 
 - **Deploying Centrifuge protocol:** used Claude Code to modify the deployment scripts to instantiate a new replica of the Centrifuge protocol that would work with my test EOA address instead of Centrifuge's Safe address.
 
-- **Building the Zama adapter:** TODO
+- **Building the Zama confidential vault:** used Claude Code and Codex to implement the vault using Zama skills. Developed critical features by hand, viewer functions handled over to the agents. After it, I ran a pashov auditor AI skill to verify the edge cases. Finally, a human review to understand how the contract works and ensure I can maintain it properly over time.
+
+- **Building the frontend interface:** used Claude Code and AI skills to built a frontend from the ground up to present the demo. Due to demo purposes, I decided to delegate the frontend build process entirely to the agents and I reviewed the final work to make more intuitive. In a production scenario, we will be using external wallet integrations and secret management that should be throughfully audited end to end.
 
 
 ## Alternative integrations
