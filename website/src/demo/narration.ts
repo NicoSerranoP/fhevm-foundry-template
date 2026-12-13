@@ -49,7 +49,7 @@ const SETUP: Record<string, StepCopy> = {
     sees: { public: "A test ETH transfer.", hidden: "Nothing yet." },
   },
   "setup.key": {
-    title: "Create your private viewing key",
+    title: "Create your FHE private key",
     actor: "you",
     privacy: "offchain",
     body: "One free signature. It lets only this wallet see its own encrypted balances.",
