@@ -26,7 +26,6 @@ function Header() {
           <span className="brand-logos">
             <img className="brand-centrifuge" src={`${baseUrl}centrifuge.png`} alt="Centrifuge" />
             <span className="brand-powered">
-              <span>Powered by</span>
               <img className="brand-zama" src={`${baseUrl}zama.svg`} alt="Zama" />
             </span>
           </span>
