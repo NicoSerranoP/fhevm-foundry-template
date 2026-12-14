@@ -1083,6 +1083,18 @@ export const usdcAbi = [
 export const asyncVaultAbi = [
   {
     "type": "function",
+    "name": "baseManager",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address"
+      }
+    ]
+  },
+  {
+    "type": "function",
     "name": "claimableCancelDepositRequest",
     "stateMutability": "view",
     "inputs": [
@@ -1323,6 +1335,183 @@ export const asyncVaultAbi = [
   {
     "type": "error",
     "name": "TransferFromFailed",
+    "inputs": []
+  }
+] as const;
+
+export const asyncRequestManagerAbi = [
+  {
+    "type": "function",
+    "name": "poolEscrow",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "poolId",
+        "type": "uint64"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "AssetMismatch",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "CancellationIsPending",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "DivisionByZero",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ExceedsDepositLimits",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ExceedsMaxDeposit",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ExceedsMaxRedeem",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ExceedsRedeemLimits",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "FailedRedeemRequest",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "FileUnrecognizedParam",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidVault",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "MulDiv_Overflow",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NoCode",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NoPendingRequest",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotAVault",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotAuthorized",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "PrefixNotZero",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ShareTokenAmountIsZero",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ShareTokenTransferFailed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "SliceOutOfBounds",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TransferNotAllowed",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "Uint128_Overflow",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "Uint64_Overflow",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "UnknownRequestCallbackType",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "UnknownRequestCallbackType",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "UnknownVault",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "VaultNotLinked",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "WrappedError",
+    "inputs": [
+      {
+        "name": "target",
+        "type": "address"
+      },
+      {
+        "name": "selector",
+        "type": "bytes4"
+      },
+      {
+        "name": "reason",
+        "type": "bytes"
+      },
+      {
+        "name": "details",
+        "type": "bytes"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ZeroAmountNotAllowed",
     "inputs": []
   }
 ] as const;

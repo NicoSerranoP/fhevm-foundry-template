@@ -94,9 +94,12 @@ const CONTRACTS = {
       "pendingCancelRedeemRequest",
       "pricePerShare",
       "priceLastUpdated",
+      "baseManager",
     ],
     events: [],
   },
+  // The vault holds no USDC itself: its request manager keeps the pool's in the pool escrow
+  asyncRequestManager: { file: "AsyncRequestManager.sol", name: "AsyncRequestManager", functions: ["poolEscrow"], events: [] },
   hub: {
     file: "Hub.sol",
     name: "Hub",

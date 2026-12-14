@@ -65,7 +65,7 @@ export function PoolOverview({ pool }: { pool: ReturnType<typeof usePool> }) {
         <span className="stat-value">
           {pool.usdcInPool !== undefined ? <span className="num">{formatAmount(pool.usdcInPool)} <span className="muted">USDC</span></span> : "—"}
         </span>
-        <span className="stat-sub">Current USDC balance of the Centrifuge vault</span>
+        <span className="stat-sub">USDC held in the Centrifuge pool's escrow</span>
       </div>
     </div>
   );
