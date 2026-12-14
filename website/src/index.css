@@ -431,6 +431,11 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
+.stat-action {
+  justify-self: start;
+  margin-top: 4px;
+}
+
 .stat-confidential {
   border-color: color-mix(in srgb, var(--cipher) 30%, var(--border));
   background:

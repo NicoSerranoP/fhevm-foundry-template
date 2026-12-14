@@ -6,6 +6,7 @@ import type { ConfidentialBalances } from "../hooks/useBalances";
 import type { usePool } from "../hooks/usePool";
 import { formatAmount, formatUsd, shareValue } from "../lib/format";
 import { EncryptedValue } from "./EncryptedValue";
+import { UnwrapButton } from "./UnwrapButton";
 import { LockIcon } from "./ui";
 
 export function Portfolio({ balances, pool }: { balances: ConfidentialBalances; pool: ReturnType<typeof usePool> }) {
@@ -39,6 +40,7 @@ export function Portfolio({ balances, pool }: { balances: ConfidentialBalances; 
         <span className="stat-sub">
           {cUSDC.value !== undefined && !locked ? `≈ ${formatUsd(cUSDC.value)} · ready to deposit` : "Encrypted USDC, ready to deposit"}
         </span>
+        <UnwrapButton balance={locked ? undefined : cUSDC.value} />
       </div>
 
       <div className="stat stat-confidential">
