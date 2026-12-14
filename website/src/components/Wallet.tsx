@@ -168,7 +168,7 @@ export function PrivacyKeyChip() {
       onClick={() => action.run(async () => key.grant(), { success: "Privacy key generated" })}
     >
       {action.pending ? <span className="spinner" /> : <KeyIcon />}
-      {action.pending ? "Sign in your wallet…" : "Set up private balance access"}
+      {action.pending ? "Sign in your wallet…" : "Generate private balance keys"}
     </button>
   );
 }
@@ -187,7 +187,7 @@ export function GateButton({ step }: { step: Exclude<GateStep, "ready"> }) {
         disabled={key.checking}
         onRun={() => action.run(async () => key.grant(), { success: "Privacy key generated" })}
       >
-        <KeyIcon size={16} /> Set up private balance access
+        <KeyIcon size={16} /> Generate private balance keys
       </ActionButton>
       <p className="hint">
         Sign once at no cost. This lets you view your encrypted balances; the Zama network can decrypt them for you
