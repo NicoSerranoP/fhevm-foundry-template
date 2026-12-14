@@ -124,7 +124,7 @@ function BatchRow({ row, amount, locked, loading }: { row: Row; amount: bigint |
               })
             }
           >
-            {batch.state === BatchState.Canceled ? "Withdraw refund" : "Withdraw"}
+            {batch.state === BatchState.Canceled ? "Withdraw refund" : "Leave batch"}
           </ActionButton>
         )}
       </td>
