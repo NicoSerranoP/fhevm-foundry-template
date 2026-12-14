@@ -68,7 +68,7 @@ line_length = 120
 "@openzeppelin-contracts" = "5.6.1"
 "@openzeppelin-contracts-upgradeable" = "5.1.0"
 forge-std = "1.14.0"
-"@openzeppelin-confidential-contracts" = { version = "0.5.3", git = "https://github.com/OpenZeppelin/openzeppelin-confidential-contracts.git", rev = "v0.5.3" }
+"@openzeppelin-confidential-contracts" = { version = "0.5.3", git = "https://github.com/OpenZeppelin/openzeppelin-confidential-contracts.git", rev = "4a4f6c71f58b75e391899b57e42e3b73d288dfe3" }
 "@encrypted-types" = "0.0.4"
 "@fhevm-solidity" = "0.11.1"
 forge-fhevm = { version = "062a5f0", git = "https://github.com/zama-ai/forge-fhevm.git", rev = "062a5f037618206179addae3ef86f7d47a38ce18" }

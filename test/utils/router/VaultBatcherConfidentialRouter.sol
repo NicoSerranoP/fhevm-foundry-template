@@ -109,9 +109,8 @@ contract VaultBatcherConfidentialRouter is
     {
         require(inputProof.length != 0, MissingInputProof());
         return euint64.wrap(
-            IFHEVMExecutor(Impl.getCoprocessorConfig().CoprocessorAddress).verifyInput(
-                externalEuint64.unwrap(amount), operator, inputProof, FheType.Uint64
-            )
+            IFHEVMExecutor(Impl.getCoprocessorConfig().CoprocessorAddress)
+                .verifyInput(externalEuint64.unwrap(amount), operator, inputProof, FheType.Uint64)
         );
     }
 
