@@ -3,7 +3,7 @@
 ## Overview
 
 - Link to app: [Zama Confidential Vault x Centrifuge RWA pool](https://nicoserranop.github.io/fhevm-foundry-template/)
-- Video: #TODO: put the video directly in the .md file
+- Video: [Confidential RWA Vault Demo (Centrifuge x Zama)](https://www.youtube.com/watch?v=lYSQakVytzw)
 - Partner: [Centrifuge](https://centrifuge.io/)
 - @zama-fhe/sdk version: 3.9.2
 - @fhevm-solidity version: 0.11.1

@@ -20,15 +20,8 @@ I used multiple AI agents (Claude Code, Codex and Github Copilot) in my daily de
 
 - **Understanding Centrifuge protocol:** used Codex to understand the architecture, authorization mechanisms and entry points for the protocol. I also used to clarify ERC-7540 asynchronous operations and why they are important in real-world scenarios.
 
-- **Deploying Centrifuge protocol:** used Claude Code to modify the deployment scripts to instantiate a new replica of the Centrifuge protocol that would work with my test EOA address instead of Centrifuge's Safe address.
+- **Deploying Centrifuge protocol:** used Claude Code to assist in modifying the deployment scripts to instantiate a new replica of the Centrifuge protocol that would work with my test EOA address instead of Centrifuge's Safe address.
 
-- **Building the Zama confidential vault:** used Claude Code and Codex to implement the vault using Zama skills. Developed critical features by hand, viewer functions handled over to the agents. After it, I ran a pashov auditor AI skill to verify the edge cases. Finally, a human review to understand how the contract works and ensure I can maintain it properly over time.
+- **Building the Zama confidential vault:** used Claude Code and Codex to assist in implementing the vault using Zama skills. Developed critical features by hand, viewer functions handled over to the agents. After it, I ran a pashov auditor AI skill to verify the edge cases. Finally, a human review to understand how the contract works and ensure I can maintain it properly over time.
 
 - **Building the frontend interface:** used Claude Code and AI skills to built a frontend from the ground up to present the demo. Due to demo purposes, I decided to delegate the frontend build process entirely to the agents and I reviewed the final work to make more intuitive. In a production scenario, we will be using external wallet integrations and secret management that should be throughfully audited end to end.
-
-
-## Alternative integrations
-
-I have been a privacy advocate for a while and Zama is one of flagship companies bringing privacy-preserving technologies to mainstream applications. My initial thought after reading the task was to integrate Zama as closely as possible to users so they can take advantage of the confidentiality features. In my opinion the first application any crypto user interacts with is their wallet, and Metamask is one of the most widely used wallets in the ecosystem. I started some discussions with ChatGPT to explore feasibility but concluded that the hosted version with demo mode required for the task was not possible at the moment. I needed an Expo Simulator subscription that would allow me to share a preview URL of Metamask mobile app integrated with Zama to encrypt USDC as cUSDC and use it in available DeFi protocols.
-
-I just wanted to highlight that I believe tackling the wallet corner of the ecosystem could help us bring privacy-preserving applications to more people.
